@@ -27,7 +27,7 @@ import { MissionPlay, MissionTrail, RolesExplorer } from './screens/Missions';
 import { NotebookScreen } from './screens/Notebook';
 import { AboutScreen } from './screens/About';
 
-const APP_VERSION = '0.4.0';
+const APP_VERSION = '0.4.1';
 
 const QUERY = new URLSearchParams(window.location.search);
 const IS_STAND = QUERY.get('stand') === '1';
@@ -354,6 +354,31 @@ export default function App() {
     }));
   };
 
+  /**
+   * v0.4.1 : choisir un rôle suffit. Le choix compte comme « Oui » pour le panneau.
+   * Sur le parcours, un seul rôle par mission : le nouveau choix remplace l'ancien.
+   */
+  const chooseRole = (choice: Choice, mode: MissionMode) => {
+    const entry: ActivityFeedback = {
+      missionId: currentMission.id,
+      missionTitle: currentMission.title,
+      choiceId: choice.id,
+      activityLabel: choice.activityLabel,
+      tags: choice.tags,
+      trackId: choice.trackId,
+      feedback: 'oui',
+      consequenceShown: choice.description,
+      timestamp: new Date().toISOString(),
+    };
+    updateNotebook((prev) => ({
+      ...prev,
+      feedbacks: [
+        ...prev.feedbacks.filter((f) => (mode === 'journey' ? f.missionId !== entry.missionId : !(f.missionId === entry.missionId && f.choiceId === entry.choiceId))),
+        entry,
+      ],
+    }));
+  };
+
   const nextMission = () => {
     // priorité aux missions encore jamais jouées, dans l'ordre suggéré
     const played = new Set(notebook.feedbacks.map((f) => f.missionId));
@@ -527,6 +552,7 @@ export default function App() {
     backToRoles,
     completeActivity,
     giveFeedback,
+    chooseRole,
     nextMission,
     openMissions,
     startDemo,

@@ -49,7 +49,7 @@ export const PROGRAMME_ICONS: Record<string, React.ElementType> = {
 /** Espace insécable avant « ? », « ! » et « : », comme en typographie suisse romande. */
 export const nbsp = (s: string) => s.replace(/ ([?!:;])/g, '\u202f$1');
 
-/** Texte de la raison sous une flèche : « Parce que tu as aimé : [rôle] (mission N) ». */
+/** Texte de la raison sous une flèche : « Parce que tu as choisi : [rôle] (mission N) ». */
 export function reasonText(a: Arrow): string | null {
   const r = a.reason;
   if (!r) return null;

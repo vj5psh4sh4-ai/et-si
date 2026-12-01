@@ -1,6 +1,6 @@
 # Et si…
 
-Prototype d'exploration autour des quatre hautes écoles de la HES-SO Fribourg (HEIA-FR, HEG-FR, HEdS-FR, HETS-FR). Le visiteur crée son personnage, joue quatre missions concrètes, puis un panneau indicateur montre trois formations et une piste « Et si… », avec la raison de chacune. Public visé : 12 à 16 ans, cœur de cible 12 ans.
+Prototype d'exploration autour des quatre hautes écoles de la HES-SO Fribourg (HEIA-FR, HEG-FR, HEdS-FR, HETS-FR). Le visiteur crée son personnage, choisit un rôle dans chacune de quatre missions, puis un panneau indicateur montre trois formations et une piste « Et si… », avec la raison de chacune. Public visé : 12 à 16 ans, cœur de cible 12 ans.
 
 Ce n'est ni un test d'orientation ni un outil d'admission. Aucune note, aucun pourcentage et aucun classement ne sont montrés au visiteur.
 
@@ -18,6 +18,13 @@ npm run preview    # aperçu du build
 ```
 
 `npm run build` lance d'abord `npm run validate`. Si le référentiel est incohérent, le build s'arrête.
+
+## v0.4.1 : ce qui change
+
+- Missions calquées sur les versions longues de la v0.3.1 : une intro qui pose la situation, quatre rôles avec une courte description. On choisit un rôle, c'est tout.
+- Plus d'activité à faire ni de question « Est-ce que tu aimerais faire ça pour de vrai ? ». Le panneau se base sur les rôles choisis (un choix compte comme « Oui »).
+- L'écran du parcours s'appelle « Tes missions ».
+- Correctif : le graphique « Le chemin » de la fiche formation est de nouveau lisible (conflit de style avec le parcours des missions).
 
 ## v0.4.0 : ce qui change
 
@@ -76,7 +83,7 @@ Tant que l'adresse publique n'est pas fixée, ne pas imprimer de cartes A6 avec 
 ## Limites connues
 
 - Les 24 rôles, les dix destinations et les associations entre rôles et formations ne sont pas validés par les écoles.
-- Équilibre du panneau sur 20 736 parcours simulés : Travail social 42,6 %, Soins infirmiers 21,3 %, Ostéopathie 19,2 %. Accepté pour le prototype, à revoir après les essais.
+- Équilibre du panneau sur les 256 parcours possibles (v0.4.1) : de 12,9 % (Chimie) à 42,2 % (Architecture) selon la formation ; chaque école apparaît dans au moins 50 % des panneaux. À revoir après les essais.
 - Les textes nouveaux de la v0.4 (missions, panneau, carnet) sont en français seulement ; treize clés d'interface restent à traduire.
 - Une partie des règles d'admission reste à relire. Le prototype ne vérifie aucune admission individuelle.
 - Les traductions allemande et anglaise sont à relire.

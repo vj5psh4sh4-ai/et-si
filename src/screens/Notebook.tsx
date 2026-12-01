@@ -59,7 +59,7 @@ export const NotebookScreen: React.FC<{ app: AppApi }> = ({ app }) => {
     const block = (title: string, items: string[]) => (items.length ? ['', `${title}${colon(lang).trimEnd()}`, ...items.map((i) => `- ${i}`)] : []);
     const missionLines = steps
       .filter((s) => s.mission)
-      .map((s) => `${N.missionNo(s.no)}, ${s.mission!.title}${colon('fr')}${s.fb ? `${s.fb.activityLabel} (${FEEDBACK_SHORT[s.fb.feedback]})` : N.toPlay}`);
+      .map((s) => `${N.missionNo(s.no)}, ${s.mission!.title}${colon('fr')}${s.fb ? `${s.fb.activityLabel}${s.fb.feedback !== 'oui' ? ` (${FEEDBACK_SHORT[s.fb.feedback]})` : ''}` : N.toPlay}`);
     const panelLines = sign.arrows.map((a) => {
       const reason = reasonText(a);
       return `${a.aside ? `${PANEL_TEXT.asideKicker} ` : ''}${DESTINATIONS[a.programmeId].simple} (${official(a.programmeId)})${reason ? `. ${reason}` : ''}`;
@@ -141,7 +141,7 @@ export const NotebookScreen: React.FC<{ app: AppApi }> = ({ app }) => {
                     </span>
                     <strong>{s.fb ? s.fb.activityLabel : s.mission ? N.toPlay : N.toDiscover}</strong>
                   </div>
-                  {s.fb && <span className={`fb-pill fb-${s.fb.feedback}`}>{FEEDBACK_SHORT[s.fb.feedback]}</span>}
+                  {s.fb && s.fb.feedback !== 'oui' && <span className={`fb-pill fb-${s.fb.feedback}`}>{FEEDBACK_SHORT[s.fb.feedback]}</span>}
                 </li>
               ))}
             </ol>
@@ -160,7 +160,7 @@ export const NotebookScreen: React.FC<{ app: AppApi }> = ({ app }) => {
                         <strong>{fb.activityLabel}</strong>
                         <span className="muted small">{fb.missionTitle}</span>
                       </div>
-                      <span className={`fb-pill fb-${fb.feedback}`}>{FEEDBACK_SHORT[fb.feedback]}</span>
+                      {fb.feedback !== 'oui' && <span className={`fb-pill fb-${fb.feedback}`}>{FEEDBACK_SHORT[fb.feedback]}</span>}
                     </li>
                   ))}
                 </ul>

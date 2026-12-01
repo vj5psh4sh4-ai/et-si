@@ -97,7 +97,7 @@ export function startLine(situation: SituationId, schoolYear: number | null): st
 export const PANEL_TEXT = {
   title: 'Ton panneau prend forme',
   hint: 'Touche une flèche pour en savoir plus.',
-  because: 'Parce que tu as aimé :',
+  because: 'Parce que tu as choisi :',
   becauseCard: 'Parce que tu as dit aimer :',
   asideKicker: 'Et si…',
   asideNote: 'Une autre école',
@@ -106,7 +106,7 @@ export const PANEL_TEXT = {
   more: 'En savoir plus sur cette formation',
   take: 'Emporter mon panneau',
   replay: 'Rejouer les missions',
-  replayWarning: 'Tes réponses aux missions seront effacées. Ton personnage reste.',
+  replayWarning: 'Tes choix de rôles seront effacés. Ton personnage reste.',
   replayConfirm: 'Oui, rejouer',
   finish: 'Terminer',
   continueMissions: (n: number) => `Encore ${n} mission${n > 1 ? 's' : ''} pour compléter ton panneau`,

@@ -43,7 +43,7 @@ export const DEMO_JOURNEY: [missionId: string, roleId: string, feedback: Feedbac
   ['evenement', 'evt-scene', 'oui'],
   ['lieu', 'lieu-jeunes', 'oui'],
   ['ecole', 'ecole-posture', 'oui'],
-  ['autonomie', 'auto-entourage', 'un_peu'],
+  ['autonomie', 'auto-entourage', 'oui'],
 ];
 
 export function createDemoNotebook(questions: string[] = [], nextAction = ''): SavedNotebook {

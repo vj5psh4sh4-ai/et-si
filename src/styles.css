@@ -2181,14 +2181,14 @@ textarea {
 }
 
 /* Sentier */
-.trail {
+.mtrail {
   list-style: none;
   margin: 1.5rem 0 2rem;
   padding: 0;
   display: flex;
   position: relative;
 }
-.trail::before {
+.mtrail::before {
   content: '';
   position: absolute;
   top: 26px;
@@ -2196,7 +2196,7 @@ textarea {
   right: 8%;
   border-top: 3px dashed var(--line-strong);
 }
-.trail-step {
+.mtrail-step {
   flex: 1 1 0;
   min-width: 0;
   position: relative;
@@ -2207,7 +2207,7 @@ textarea {
   text-align: center;
   padding: 0 0.25rem;
 }
-.trail-dot {
+.mtrail-dot {
   position: relative;
   z-index: 1;
   display: grid;
@@ -2221,36 +2221,36 @@ textarea {
   font-weight: 800;
   font-size: 1.2rem;
 }
-.trail-step.done .trail-dot {
+.mtrail-step.done .mtrail-dot {
   background: var(--m-accent, var(--ok));
   color: var(--surface);
   border-color: var(--m-accent, var(--ok));
 }
-.trail-step.here .trail-dot {
+.mtrail-step.here .mtrail-dot {
   background: var(--sign);
   box-shadow: var(--shadow-2);
 }
-.trail-step.hidden-step .trail-dot {
+.mtrail-step.hidden-step .mtrail-dot {
   border-style: dashed;
   color: var(--ink-3);
 }
-.trail-label {
+.mtrail-label {
   display: grid;
   gap: 0.1rem;
 }
-.trail-label small {
+.mtrail-label small {
   color: var(--ink-3);
   font-weight: 600;
 }
-.trail-label strong {
+.mtrail-label strong {
   font-size: 0.95rem;
   line-height: 1.2;
 }
-.trail-step.hidden-step .trail-label strong {
+.mtrail-step.hidden-step .mtrail-label strong {
   color: var(--ink-3);
   font-weight: 600;
 }
-.trail-player {
+.mtrail-player {
   position: absolute;
   top: -40px;
   left: 50%;
@@ -2262,7 +2262,7 @@ textarea {
   0%, 100% { transform: translate(-50%, 0); }
   50% { transform: translate(-50%, -4px); }
 }
-.trail-page .trail {
+.trail-page .mtrail {
   margin-top: 3.5rem;
 }
 .trail-next {
@@ -2318,10 +2318,33 @@ textarea {
   margin: 0.35rem 0 0;
 }
 .role-grid-v4 .role-card-v4 {
-  flex-direction: row;
-  align-items: center;
-  gap: 0.85rem;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  grid-auto-rows: auto;
+  align-items: start;
+  column-gap: 0.85rem;
+  row-gap: 0.3rem;
   min-height: 72px;
+}
+.role-card-v4 .role-icon {
+  grid-row: 1 / span 3;
+}
+.role-card-v4 strong,
+.role-card-v4 .role-desc,
+.role-card-v4 .pill {
+  grid-column: 2;
+}
+.role-card-v4 .pill {
+  justify-self: start;
+}
+.role-card-v4.selected {
+  border: 2px solid var(--ink);
+  background: color-mix(in srgb, var(--m-accent) 12%, var(--surface));
+  box-shadow: var(--shadow-2);
+}
+.role-card-v4.selected .role-icon {
+  background: var(--m-accent);
+  color: var(--surface);
 }
 .role-icon {
   flex: none;
@@ -2363,14 +2386,14 @@ textarea {
   }
 }
 @media (max-width: 520px) {
-  .trail-label strong {
+  .mtrail-label strong {
     font-size: 0.8rem;
   }
-  .trail-dot {
+  .mtrail-dot {
     width: 44px;
     height: 44px;
   }
-  .trail::before {
+  .mtrail::before {
     top: 22px;
   }
   .role-grid-v4 {
@@ -2381,7 +2404,7 @@ textarea {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .trail-player {
+  .mtrail-player {
     animation: none;
   }
 }

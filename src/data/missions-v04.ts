@@ -1,8 +1,9 @@
 // v0.4 : six missions de quatre rôles (structure A validée le 1er décembre 2026).
 // Missions 1 et 2 : ouverture, jouées par tout le monde. Missions 3 à 6 : deux sont proposées
 // selon les réponses aux missions d'ouverture (WP3).
-// Règles d'écriture : un seul geste par rôle, phrases de 12 mots au plus,
-// 60 mots au plus lus sur le rôle joué (intro, rôle, consigne, options, résultat).
+// v0.4.1 (retour d'Ugo) : on se calque sur les versions longues de la v0.3.1. Une intro qui pose la
+// situation, quatre rôles avec une courte description, un seul choix. Plus d'activité ni de question
+// « pour de vrai » : le panneau se base sur les rôles choisis. Les activités restent ci-dessous, inutilisées.
 // Les anciens rôles de la v0.3.1 restent dans missions.ts pour « Essayer d'autres rôles ».
 import type { Choice, Mission } from '../types';
 
@@ -54,6 +55,7 @@ function role(r: {
   programmeId: string;
   trackId: string;
   label: string;
+  description: string;
   type: 'choisir' | 'ordonner';
   prompt: string;
   options: Opt;
@@ -67,7 +69,7 @@ function role(r: {
   return {
     id: r.id,
     label: r.label,
-    description: '',
+    description: r.description,
     activityLabel: r.label,
     tags: [],
     trackId: r.trackId,
@@ -88,7 +90,7 @@ export const MISSIONS_V04: MissionV04[] = [
     id: 'evenement',
     kind: 'ouverture',
     title: 'La fête du quartier',
-    intro: 'Ton quartier organise une grande fête samedi. Tout reste à préparer.',
+    intro: 'Ton quartier organise une grande fête samedi : concerts, jeux et repas pour tous les âges. Tout reste à préparer et l’équipe d’organisation cherche du monde. Tu la rejoins.',
     illustrationId: 'evenement',
     tags: [],
     scene: {
@@ -98,6 +100,7 @@ export const MISSIONS_V04: MissionV04[] = [
         role({
           id: 'evt-lumiere', programmeId: 'ba_heia_ge', trackId: 'heia',
           label: 'Brancher la lumière et le son',
+          description: 'Tirer les câbles, raccorder les projecteurs et les haut-parleurs, et vérifier que tout fonctionne sans danger.',
           type: 'choisir', prompt: 'Où places-tu les projecteurs ?',
           options: ['Devant la scène', 'Sur les côtés', 'En hauteur'],
           result: 'La scène s’allume. Tu ajoutes une lampe dans un coin sombre.',
@@ -107,6 +110,7 @@ export const MISSIONS_V04: MissionV04[] = [
         role({
           id: 'evt-scene', programmeId: 'ba_heia_archi', trackId: 'heia',
           label: 'Dessiner la scène et le décor',
+          description: 'Imaginer la forme de la scène et la place du public, puis dessiner le plan pour que chacun voie bien.',
           type: 'choisir', prompt: 'Quelle forme donnes-tu à la scène ?',
           options: ['Ronde, au milieu', 'Carrée, contre un mur', 'En arc de cercle'],
           result: 'Tout le monde voit bien, même depuis le fond.',
@@ -116,6 +120,7 @@ export const MISSIONS_V04: MissionV04[] = [
         role({
           id: 'evt-coord', programmeId: 'ba_heg_ee', trackId: 'heg',
           label: 'Organiser le programme et la buvette',
+          description: 'Fixer les horaires, calculer ce qu’il faut acheter et faire en sorte que la buvette ne perde pas d’argent.',
           type: 'choisir', prompt: 'Qu’est-ce qui commence la fête ?',
           options: ['Le concert', 'Les jeux pour enfants', 'Le repas'],
           result: 'Pas d’attente à la buvette. Tout commence à l’heure.',
@@ -125,6 +130,7 @@ export const MISSIONS_V04: MissionV04[] = [
         role({
           id: 'evt-liens', programmeId: 'ba_hets_ts', trackId: 'hets',
           label: 'Faire se rencontrer les générations',
+          description: 'Imaginer des moments où enfants, familles et personnes âgées se parlent vraiment, au lieu de juste se croiser.',
           type: 'choisir', prompt: 'Qui places-tu à la même table ?',
           options: ['Une grand-mère et un enfant', 'Deux voisins fâchés', 'Une famille arrivée cette année'],
           result: 'Les gens discutent. Personne ne reste seul dans son coin.',
@@ -138,7 +144,7 @@ export const MISSIONS_V04: MissionV04[] = [
     id: 'lieu',
     kind: 'ouverture',
     title: 'Un lieu pour les jeunes',
-    intro: 'Une vieille salle du quartier est vide. Les jeunes veulent en faire leur lieu.',
+    intro: 'Une vieille salle de ton quartier est vide depuis des années. Les jeunes veulent en faire un lieu où ils se sentent bien, et la commune est d’accord. Tu rejoins le projet.',
     illustrationId: 'lieu',
     tags: [],
     scene: {
@@ -148,6 +154,7 @@ export const MISSIONS_V04: MissionV04[] = [
         role({
           id: 'lieu-solide', programmeId: 'ba_heia_gc', trackId: 'heia',
           label: 'Rendre le bâtiment sûr et accessible',
+          description: 'Vérifier que les murs et le plancher tiennent, et prévoir une rampe pour qu’une personne en fauteuil roulant entre seule.',
           type: 'choisir', prompt: 'Où construis-tu la rampe d’accès ?',
           options: ['Devant l’entrée', 'Sur le côté', 'Par la cour'],
           result: 'Une personne en fauteuil roulant entre seule. Le bâtiment est sûr.',
@@ -157,6 +164,7 @@ export const MISSIONS_V04: MissionV04[] = [
         role({
           id: 'lieu-appli', programmeId: 'ba_heia_isc', trackId: 'heia',
           label: 'Créer l’appli pour réserver la salle',
+          description: 'Programmer une application simple qui montre les heures libres et permet de réserver la salle en deux touches.',
           type: 'choisir', prompt: 'Quel bouton mets-tu en premier ?',
           options: ['Voir les heures libres', 'Réserver', 'Inviter des amis'],
           result: 'On réserve la salle en deux touches.',
@@ -166,6 +174,7 @@ export const MISSIONS_V04: MissionV04[] = [
         role({
           id: 'lieu-soins', programmeId: 'ba_heds_si', trackId: 'heds',
           label: 'Préparer le coin calme et les premiers soins',
+          description: 'Installer un coin pour se reposer, préparer la trousse de secours et savoir comment réagir si quelqu’un se blesse.',
           type: 'choisir', targetCount: 3, prompt: 'Choisis trois choses pour la trousse.',
           options: ['Des pansements', 'Du désinfectant', 'Une poche de froid', 'Des gants', 'Une couverture'],
           result: 'Un jeune se coupe. Tu le soignes et tu préviens ses parents.',
@@ -175,6 +184,7 @@ export const MISSIONS_V04: MissionV04[] = [
         role({
           id: 'lieu-jeunes', programmeId: 'ba_hets_ts', trackId: 'hets',
           label: 'Écouter les jeunes du quartier',
+          description: 'Aller à la rencontre des jeunes avant de décider quoi que ce soit, pour savoir ce qui leur manque vraiment.',
           type: 'choisir', prompt: 'Quelle question poses-tu d’abord ?',
           options: ['Qu’est-ce qui te manque ici ?', 'Quand aimerais-tu venir ?', 'Avec qui viendrais-tu ?'],
           result: 'Les jeunes disent ce qui leur manque vraiment.',
@@ -188,7 +198,7 @@ export const MISSIONS_V04: MissionV04[] = [
     id: 'ecole',
     kind: 'approfondissement',
     title: 'Un coin repas dans ton école',
-    intro: 'Ton école veut ouvrir un coin repas pour midi.',
+    intro: 'Ton école veut ouvrir un coin repas pour midi. Aujourd’hui, beaucoup d’élèves mangent dehors ou dans les couloirs. Il faut un lieu agréable, bon marché et ouvert à tout le monde.',
     illustrationId: 'campus',
     tags: [],
     scene: {
@@ -198,6 +208,7 @@ export const MISSIONS_V04: MissionV04[] = [
         role({
           id: 'ecole-espace', programmeId: 'ba_heia_archi', trackId: 'heia',
           label: 'Aménager l’espace',
+          description: 'Dessiner le plan de la salle : les tables, les passages, la lumière et un coin calme loin du bruit.',
           type: 'choisir', prompt: 'Où places-tu le coin calme ?',
           options: ['Près des fenêtres', 'Au fond, loin du bruit', 'Au milieu'],
           result: 'On circule bien, même quand tout le monde arrive.',
@@ -207,6 +218,7 @@ export const MISSIONS_V04: MissionV04[] = [
         role({
           id: 'campus-modele', programmeId: 'ba_heg_ee', trackId: 'heg',
           label: 'Faire tourner le service sans perdre d’argent',
+          description: 'Calculer les prix, les achats et les recettes pour que le coin repas reste bon marché toute l’année.',
           type: 'choisir', prompt: 'À quel prix vends-tu un sandwich ?',
           options: ['3 francs', '5 francs', '7 francs'],
           result: 'Le service paie ses frais et reste bon marché.',
@@ -216,6 +228,7 @@ export const MISSIONS_V04: MissionV04[] = [
         role({
           id: 'ecole-posture', programmeId: 'ba_heds_osteo', trackId: 'heds',
           label: 'Soulager le dos des élèves avec tes mains',
+          description: 'Chercher avec tes mains d’où vient la tension dans le dos d’un élève, et aider son corps à retrouver son équilibre.',
           type: 'choisir', prompt: 'Un élève a mal au dos. Où cherches-tu ?',
           options: ['Le bas du dos', 'Les épaules', 'Le bassin'],
           result: 'Avec tes mains, tu détends la zone. Sans machine ni médicament.',
@@ -225,6 +238,7 @@ export const MISSIONS_V04: MissionV04[] = [
         role({
           id: 'campus-inclusion', programmeId: 'ba_hets_ts', trackId: 'hets',
           label: 'Rendre le service utile pour tout le monde',
+          description: 'Repérer les élèves qui ne viennent jamais, comprendre pourquoi et trouver comment bien les accueillir.',
           type: 'choisir', prompt: 'Qui vient rarement ? Choisis un élève.',
           options: ['Un nouvel élève', 'Une élève timide', 'Un élève sans argent'],
           result: 'Tu trouves une idée pour qu’il se sente le bienvenu.',
@@ -238,7 +252,7 @@ export const MISSIONS_V04: MissionV04[] = [
     id: 'autonomie',
     kind: 'approfondissement',
     title: 'Léa rentre à la maison',
-    intro: 'Après un accident, Léa rentre chez elle. Elle veut se débrouiller seule.',
+    intro: 'Après un accident de vélo, Léa sort de l’hôpital. Elle veut retrouver son autonomie et se débrouiller seule chez elle. Plusieurs personnes peuvent l’aider, chacune à sa façon.',
     illustrationId: 'autonomie',
     tags: [],
     scene: {
@@ -248,6 +262,7 @@ export const MISSIONS_V04: MissionV04[] = [
         role({
           id: 'auto-technique', programmeId: 'ba_heia_gm', trackId: 'heia',
           label: 'Adapter un objet de la maison',
+          description: 'Concevoir et fabriquer une poignée ou un outil que Léa peut utiliser d’une seule main, puis l’améliorer avec elle.',
           type: 'choisir', prompt: 'Quelle poignée Léa tient-elle le mieux ?',
           options: ['Une boule ronde', 'Une longue barre', 'Un petit bouton'],
           result: 'Tu fabriques un prototype. Léa le teste et tu l’améliores.',
@@ -257,6 +272,7 @@ export const MISSIONS_V04: MissionV04[] = [
         role({
           id: 'auto-pansement', programmeId: 'ba_heds_si', trackId: 'heds',
           label: 'Soigner Léa à la maison',
+          description: 'Passer chez Léa pour changer ses pansements et suivre sa guérison, selon le plan prévu avec le médecin et l’équipe soignante.',
           type: 'ordonner', prompt: 'Remets les gestes dans l’ordre.',
           options: ['Se laver les mains', 'Changer le pansement', 'Noter pour l’équipe soignante'],
           result: 'Tu suis le plan prévu avec le médecin. La plaie guérit bien.',
@@ -266,6 +282,7 @@ export const MISSIONS_V04: MissionV04[] = [
         role({
           id: 'auto-equilibre', programmeId: 'ba_heds_osteo', trackId: 'heds',
           label: 'Rendre son équilibre au corps de Léa',
+          description: 'Observer comment Léa marche et se tient, puis travailler uniquement avec tes mains sur les structures de son corps pour lui rendre son équilibre.',
           type: 'choisir', prompt: 'Léa a mal au genou. Où cherches-tu la cause ?',
           options: ['Au genou', 'À la hanche', 'Au pied'],
           result: 'Tu observes tout son corps. Avec tes mains, tu travailles la zone.',
@@ -275,6 +292,7 @@ export const MISSIONS_V04: MissionV04[] = [
         role({
           id: 'auto-entourage', programmeId: 'ba_hets_ts', trackId: 'hets',
           label: 'Soutenir la famille et les proches',
+          description: 'Organiser l’aide avec la famille, les voisins et les services de la commune, sans décider à la place de Léa.',
           type: 'choisir', prompt: 'Qui appelles-tu en premier ?',
           options: ['Son frère', 'Sa voisine', 'Son club de sport'],
           result: 'Les proches savent maintenant comment aider Léa.',
@@ -288,7 +306,7 @@ export const MISSIONS_V04: MissionV04[] = [
     id: 'skatepark',
     kind: 'approfondissement',
     title: 'Le skatepark à refaire',
-    intro: 'Le skatepark de ta ville est abîmé. La commune veut le refaire.',
+    intro: 'Le skatepark de ta ville est abîmé : des rampes bougent et le sol glisse quand il pleut. La commune veut le refaire pour l’été. Une équipe se met au travail avec les riders.',
     illustrationId: 'skatepark',
     tags: [],
     scene: {
@@ -298,6 +316,7 @@ export const MISSIONS_V04: MissionV04[] = [
         role({
           id: 'skate-rampe', programmeId: 'ba_heia_gc', trackId: 'heia',
           label: 'Vérifier que la rampe tient',
+          description: 'Calculer le poids que la rampe doit supporter et décider où placer les piliers pour qu’elle ne bouge plus.',
           type: 'choisir', prompt: 'Où mets-tu les piliers sous la rampe ?',
           options: ['Aux deux bouts', 'Au milieu', 'Tous les deux mètres'],
           result: 'Tu calcules le poids. Tu ajoutes un pilier au milieu.',
@@ -307,6 +326,7 @@ export const MISSIONS_V04: MissionV04[] = [
         role({
           id: 'skate-pieces', programmeId: 'ba_heia_gm', trackId: 'heia',
           label: 'Fabriquer les pièces des modules',
+          description: 'Dessiner, découper et assembler les cadres en métal des modules, pour qu’ils soient solides et démontables.',
           type: 'ordonner', prompt: 'Dans quel ordre assembles-tu le module ?',
           options: ['Le cadre en métal', 'Les vis', 'La plaque de glisse'],
           result: 'Le module est solide. On peut le démonter l’hiver.',
@@ -316,6 +336,7 @@ export const MISSIONS_V04: MissionV04[] = [
         role({
           id: 'skate-sol', programmeId: 'ba_heia_chimie', trackId: 'heia',
           label: 'Choisir un sol qui ne glisse pas',
+          description: 'Tester plusieurs revêtements sous la pluie, mesurer lequel accroche le mieux et améliorer le mélange.',
           type: 'choisir', prompt: 'Quel sol testes-tu sous la pluie ?',
           options: ['Du béton lisse', 'Une résine avec du sable', 'Du bois verni'],
           result: 'Ça glisse encore. Tu mesures et tu testes un autre mélange.',
@@ -325,6 +346,7 @@ export const MISSIONS_V04: MissionV04[] = [
         role({
           id: 'skate-argent', programmeId: 'ba_heg_ee', trackId: 'heg',
           label: 'Trouver l’argent des travaux',
+          description: 'Établir le budget des travaux, puis convaincre des entreprises de la région de les financer.',
           type: 'choisir', targetCount: 2, prompt: 'Choisis deux sponsors à contacter.',
           options: ['Le magasin de sport', 'La boulangerie', 'La banque', 'Le club de hockey'],
           result: 'Les travaux sont payés. Le skatepark ouvre en été.',
@@ -338,7 +360,7 @@ export const MISSIONS_V04: MissionV04[] = [
     id: 'energie',
     kind: 'approfondissement',
     title: 'Une école qui économise l’énergie',
-    intro: 'Ton école paie trop d’électricité. Elle cherche des idées pour économiser.',
+    intro: 'Ton école paie trop d’électricité et de chauffage. La direction veut économiser sans que personne ait froid en classe. Elle lance un projet avec plusieurs spécialistes.',
     illustrationId: 'energie',
     tags: [],
     scene: {
@@ -348,6 +370,7 @@ export const MISSIONS_V04: MissionV04[] = [
         role({
           id: 'nrj-solaire', programmeId: 'ba_heia_ge', trackId: 'heia',
           label: 'Installer des panneaux solaires',
+          description: 'Choisir où poser les panneaux sur le toit, les raccorder et vérifier combien d’électricité ils produisent.',
           type: 'choisir', prompt: 'De quel côté du toit les poses-tu ?',
           options: ['Au nord', 'Au sud', 'À l’est'],
           result: 'Les panneaux produisent un peu, surtout le matin.',
@@ -357,6 +380,7 @@ export const MISSIONS_V04: MissionV04[] = [
         role({
           id: 'nrj-air', programmeId: 'ba_heia_chimie', trackId: 'heia',
           label: 'Analyser l’air et l’eau de l’école',
+          description: 'Mesurer la qualité de l’air dans les classes et de l’eau au robinet, puis suivre les résultats semaine après semaine.',
           type: 'choisir', prompt: 'Où fais-tu ta première mesure ?',
           options: ['Dans une classe pleine', 'À la cantine', 'Au robinet'],
           result: 'Tes mesures sont bonnes. Tu les compares chaque semaine.',
@@ -366,6 +390,7 @@ export const MISSIONS_V04: MissionV04[] = [
         role({
           id: 'nrj-capteurs', programmeId: 'ba_heia_isc', trackId: 'heia',
           label: 'Créer des capteurs connectés',
+          description: 'Programmer de petits capteurs qui éteignent la lumière des salles vides et baissent le chauffage la nuit.',
           type: 'choisir', prompt: 'Que doit faire ton capteur ?',
           options: ['Éteindre la lumière des salles vides', 'Baisser le chauffage la nuit', 'Afficher la consommation'],
           result: 'Ton programme marche. L’école consomme moins.',
@@ -375,6 +400,7 @@ export const MISSIONS_V04: MissionV04[] = [
         role({
           id: 'nrj-economies', programmeId: 'ba_heg_ee', trackId: 'heg',
           label: 'Calculer ce que l’école économise',
+          description: 'Comparer les factures avant et après les travaux, et montrer à la direction combien le projet fait économiser.',
           type: 'choisir', prompt: 'Quelle facture compares-tu ?',
           options: ['Celle de l’hiver', 'Celle de l’été', 'Celle de toute l’année'],
           result: 'Tu montres les chiffres à la direction. Elle dit oui.',

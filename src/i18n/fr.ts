@@ -139,7 +139,7 @@ export const fr = {
   'panel.aside.kicker': 'Et si…',
   'panel.aside.note': 'une piste à côté',
   'panel.because': 'Parce que tu as dit oui à',
-  'panel.because.mission': 'Parce que tu as aimé, en mission',
+  'panel.because.mission': 'Parce que tu as choisi, en mission',
   'panel.path': 'Le chemin',
   'panel.path.via': 'En passant par {variant}',
   'panel.noRoute': 'Pas de chemin retenu par {variant} vers cette filière. Le plus court passe par {best}.',

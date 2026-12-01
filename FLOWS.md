@@ -70,3 +70,15 @@ Flux à vérifier :
 - Mode stand : écran d'appel, rien n'est enregistré, « Terminer et effacer », code QR
 - Accessibilité : clavier seul, contour de focus visible, mouvements réduits sans animation continue
 - Largeurs : 375, 768 et 1024 px sans erreur console
+
+## Changement v0.4.1 (missions calquées sur les versions longues)
+Décisions : intro longue et courte description par rôle, un seul choix par mission, plus d'activité ni de question « pour de vrai », panneau basé sur les rôles choisis.
+
+Flux à vérifier :
+- « Tes missions » : titre de l'écran du parcours, progression N/4
+- Mission : intro de deux ou trois phrases, quatre rôles avec description, bouton désactivé tant qu'aucun rôle n'est choisi, puis « Mission suivante » ou « Voir mon panneau » à la quatrième
+- Rejouer une mission du parcours : le rôle déjà choisi est présélectionné, le nouveau choix remplace l'ancien
+- « Essayer d'autres rôles » : « Garder ce rôle » ajoute le rôle au carnet, « Déjà dans ton carnet » sur les rôles gardés
+- Panneau : « Parce que tu as choisi : [rôle] (mission N) »
+- Carnet : rôles des missions sans pastille de réponse
+- Fiche formation : « Le chemin » en colonne verticale, à 375, 768 et 1024 px

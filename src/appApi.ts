@@ -98,6 +98,8 @@ export interface AppApi {
   backToRoles: () => void;
   completeActivity: (selectedIds: string[]) => void;
   giveFeedback: (v: FeedbackValue) => void;
+  /** v0.4.1 : enregistre le rôle choisi (compte comme « Oui »). */
+  chooseRole: (choice: Choice, mode: MissionMode) => void;
   nextMission: () => void;
   openMissions: () => void;
 

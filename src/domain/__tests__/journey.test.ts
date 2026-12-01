@@ -76,3 +76,15 @@ describe('lien à emporter v2', () => {
     expect(new Set(ROLE_REGISTRY.map((x) => x.join('/'))).size).toBe(ROLE_REGISTRY.length);
   });
 });
+
+describe('v0.4.1 : rôles décrits comme dans les versions longues', () => {
+  it('chaque rôle a une courte description, sans tiret cadratin', () => {
+    expect(ROLES_V04).toHaveLength(24);
+    for (const r of ROLES_V04) {
+      expect(r.description.length).toBeGreaterThan(40);
+      expect(r.description.length).toBeLessThanOrEqual(160);
+      expect(r.description).not.toContain('—');
+    }
+    for (const m of MISSIONS_V04) expect(m.intro.split('. ').length).toBeGreaterThanOrEqual(2);
+  });
+});
