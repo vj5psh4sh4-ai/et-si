@@ -27,7 +27,7 @@ import {
   startLine,
 } from "../data/destinations";
 import { PROGRAMMES } from "../domain/data";
-import { findRole, JOURNEY_LENGTH } from "../domain/journey";
+import { findRole, JOURNEY_LENGTH, ROLE_PROGRAMME } from "../domain/journey";
 import { signpostOf, type Arrow } from "../domain/signpost";
 import { programmeName, schoolCode, cardShort } from "../i18n/labels";
 import { StaffTable } from "./Panel";
@@ -56,7 +56,9 @@ export function reasonText(a: Arrow): string | null {
   if (r.kind === "card") return `${T.becauseCard} ${cardShort(r.id, "fr")}`;
   const role = r.missionId ? findRole(r.missionId, r.id) : undefined;
   if (!role) return null;
-  return `${T.because} ${role.activityLabel}${r.missionNo ? `\u00a0(mission\u00a0${r.missionNo})` : ""}`;
+  // Raison directe si le rôle vise cette formation ; sinon le rôle le plus proche, dit comme tel.
+  const direct = ROLE_PROGRAMME[r.id] === a.programmeId;
+  return `${direct ? T.because : T.becauseNear} ${role.activityLabel}${r.missionNo ? `\u00a0(mission\u00a0${r.missionNo})` : ""}`;
 }
 
 /** Mon panneau (écran 3) : trois flèches, une raison chacune, une carte par destination, deux actions. */
@@ -137,7 +139,7 @@ export const MyPanelScreen: React.FC<{ app: AppApi }> = ({ app }) => {
   const head = (
     <header className="page-head panel4-head">
       <h1 className="page-title">{T.title}</h1>
-      {sign.arrows.length > 0 && <p className="page-lead">{T.hint}</p>}
+      {sign.arrows.length > 0 && <p className="page-lead">{nbsp(T.hint)}</p>}
     </header>
   );
 
@@ -213,16 +215,13 @@ export const MyPanelScreen: React.FC<{ app: AppApi }> = ({ app }) => {
                           </span>
                         )}
                         <strong className="arrow4-name">
-                          {DESTINATIONS[a.programmeId].simple}
-                        </strong>
-                        <span className="arrow4-official">
                           {programmeName(a.programmeId, "fr")} ·{" "}
-                          {schoolCode(PROGRAMMES[a.programmeId].school, "fr")}
-                        </span>
+                          <span className="nowrap">{schoolCode(PROGRAMMES[a.programmeId].school, "fr")}</span>
+                        </strong>
+                        {reason && <span className="arrow4-why">{nbsp(reason)}</span>}
                       </span>
                     </span>
                   </button>
-                  {reason && <p className="arrow4-reason">{reason}</p>}
                 </li>
               );
             })}

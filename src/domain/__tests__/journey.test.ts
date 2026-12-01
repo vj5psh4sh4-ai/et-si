@@ -88,3 +88,16 @@ describe('v0.4.1 : rôles décrits comme dans les versions longues', () => {
     for (const m of MISSIONS_V04) expect(m.intro.split('. ').length).toBeGreaterThanOrEqual(2);
   });
 });
+
+describe('v0.4.2 : registre des liens', () => {
+  it('chaque rôle actuel a une place dans le registre, les places de la v0.4.0 ne bougent pas', () => {
+    for (const m of MISSIONS_V04) for (const r of m.scene.choices) expect(ROLE_REGISTRY.some(([a, b]) => a === m.id && b === r.id)).toBe(true);
+    const i = ROLE_REGISTRY.findIndex(([a, b]) => a === 'ecole' && b === 'ecole-posture');
+    expect(ROLE_REGISTRY[i + 1]).toEqual(['ecole', 'campus-inclusion']);
+    expect(ROLE_REGISTRY[i + 2]).toEqual(['autonomie', 'auto-technique']);
+  });
+  it('le coin repas ne propose plus l’ostéopathie', () => {
+    const ecole = MISSIONS_V04.find((m) => m.id === 'ecole')!;
+    expect(ecole.scene.choices.map((r) => r.programmeId)).not.toContain('ba_heds_osteo');
+  });
+});

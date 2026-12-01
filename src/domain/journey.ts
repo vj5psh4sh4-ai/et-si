@@ -96,9 +96,23 @@ export function journeyState(feedbacks: ActivityFeedback[]): JourneyState {
 
 /**
  * Registre des rôles pour les liens à emporter (format 2). Ajout en fin de liste seulement :
- * la position d'un couple mission et rôle ne doit jamais changer.
+ * la position d'un couple mission et rôle ne doit jamais changer. Les rôles retirés gardent leur place
+ * (un ancien lien les ignore), les nouveaux rôles s'ajoutent à la fin.
  */
+const REGISTRY_V040: [string, string][] = [
+  ['evenement', 'evt-lumiere'], ['evenement', 'evt-scene'], ['evenement', 'evt-coord'], ['evenement', 'evt-liens'],
+  ['lieu', 'lieu-solide'], ['lieu', 'lieu-appli'], ['lieu', 'lieu-soins'], ['lieu', 'lieu-jeunes'],
+  ['ecole', 'ecole-espace'], ['ecole', 'campus-modele'], ['ecole', 'ecole-posture'], ['ecole', 'campus-inclusion'], // deux derniers retirés en v0.4.2
+  ['autonomie', 'auto-technique'], ['autonomie', 'auto-pansement'], ['autonomie', 'auto-equilibre'], ['autonomie', 'auto-entourage'],
+  ['skatepark', 'skate-rampe'], ['skatepark', 'skate-pieces'], ['skatepark', 'skate-sol'], ['skatepark', 'skate-argent'],
+  ['energie', 'nrj-solaire'], ['energie', 'nrj-air'], ['energie', 'nrj-capteurs'], ['energie', 'nrj-economies'],
+];
+const REGISTRY_ADDED: [string, string][] = [
+  ['ecole', 'ecole-hygiene'], // v0.4.2
+  ['ecole', 'ecole-accueil'], // v0.4.2
+];
 export const ROLE_REGISTRY: [string, string][] = [
   ...MISSIONS.flatMap((m) => m.scene.choices.map((c) => [m.id, c.id] as [string, string])),
-  ...MISSIONS_V04.flatMap((m) => m.scene.choices.map((c) => [m.id, c.id] as [string, string])),
+  ...REGISTRY_V040,
+  ...REGISTRY_ADDED,
 ];

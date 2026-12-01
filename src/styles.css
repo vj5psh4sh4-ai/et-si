@@ -2544,12 +2544,17 @@ textarea {
 }
 .arrow4-name {
   font-family: var(--font-display);
-  font-size: 1.15rem;
-  line-height: 1.15;
+  font-size: 1.1rem;
+  line-height: 1.2;
 }
 .arrow4-official {
   font-size: 0.8rem;
   line-height: 1.25;
+  color: var(--ink-2);
+}
+.arrow4-why {
+  font-size: 0.85rem;
+  line-height: 1.3;
   color: var(--ink-2);
 }
 .arrow4-reason {
@@ -2663,7 +2668,7 @@ textarea {
     height: 38px;
   }
   .arrow4-name {
-    font-size: 1.05rem;
+    font-size: 1rem;
   }
   .panel4-actions .btn {
     width: 100%;
@@ -2774,4 +2779,8 @@ textarea {
   display: flex;
   flex-direction: column;
   min-width: 0;
+}
+
+.nowrap {
+  white-space: nowrap;
 }

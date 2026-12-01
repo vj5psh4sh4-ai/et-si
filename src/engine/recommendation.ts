@@ -42,8 +42,8 @@ export function getOrderedMissions(profile: PlayerProfile): Mission[] {
 export const DEMO_JOURNEY: [missionId: string, roleId: string, feedback: FeedbackValue][] = [
   ['evenement', 'evt-scene', 'oui'],
   ['lieu', 'lieu-jeunes', 'oui'],
-  ['ecole', 'ecole-posture', 'oui'],
-  ['autonomie', 'auto-entourage', 'oui'],
+  ['ecole', 'ecole-espace', 'oui'],
+  ['autonomie', 'auto-equilibre', 'oui'],
 ];
 
 export function createDemoNotebook(questions: string[] = [], nextAction = ''): SavedNotebook {

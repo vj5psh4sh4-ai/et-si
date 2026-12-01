@@ -114,9 +114,10 @@ describe('huit profils de test (V4-47)', () => {
     expect(main).toContain('ba_heia_isc');
   });
 
-  it('goût du corps et du sport : l’ostéopathie en tête', () => {
+  // v0.4.2 : un seul rôle d'ostéopathie (Léa) en attendant la décision des écoles, elle n'est plus forcément en tête.
+  it('goût du corps et du sport : l’ostéopathie sur le panneau', () => {
     const { main } = panelOf('corps-sport');
-    expect(main[0]).toBe('ba_heds_osteo');
+    expect(main).toContain('ba_heds_osteo');
   });
 
   it('soins infirmiers et ostéopathie ensemble seulement si un rôle de chacune a été aimé (option B)', () => {

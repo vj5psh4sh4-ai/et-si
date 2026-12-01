@@ -95,9 +95,10 @@ export function startLine(situation: SituationId, schoolYear: number | null): st
 }
 
 export const PANEL_TEXT = {
-  title: 'Ton panneau prend forme',
-  hint: 'Touche une flèche pour en savoir plus.',
+  title: 'Des pistes à creuser',
+  hint: 'Découvre les quatre Hautes écoles sur notre stand !',
   because: 'Parce que tu as choisi :',
+  becauseNear: 'Proche de ce que tu as choisi :',
   becauseCard: 'Parce que tu as dit aimer :',
   asideKicker: 'Et si…',
   asideNote: 'Une autre école',

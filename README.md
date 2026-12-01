@@ -19,6 +19,13 @@ npm run preview    # aperçu du build
 
 `npm run build` lance d'abord `npm run validate`. Si le référentiel est incohérent, le build s'arrête.
 
+## v0.4.2 : ce qui change
+
+- Panneau : titre « Des pistes à creuser », sous-titre « Découvre les quatre Hautes écoles sur notre stand ! ».
+- Chaque flèche affiche en gras la filière et l'école (« Génie électrique · HEIA-FR »), puis la raison (« Parce que tu as choisi : … »). Si le rôle le plus proche vise une autre formation : « Proche de ce que tu as choisi : … ».
+- Coin repas : l'ostéopathie et le repérage des élèves absents sont remplacés par « Vérifier que les repas sont sûrs » (Chimie) et « Faire du coin repas un lieu pour tout le monde » (Travail social). L'ostéopathie reste dans la mission de Léa ; les rôles qui lui conviennent seront décidés avec les écoles.
+- Les liens déjà émis restent lisibles : les rôles retirés gardent leur place dans le registre, les nouveaux s'ajoutent à la fin.
+
 ## v0.4.1 : ce qui change
 
 - Missions calquées sur les versions longues de la v0.3.1 : une intro qui pose la situation, quatre rôles avec une courte description. On choisit un rôle, c'est tout.
@@ -83,7 +90,7 @@ Tant que l'adresse publique n'est pas fixée, ne pas imprimer de cartes A6 avec 
 ## Limites connues
 
 - Les 24 rôles, les dix destinations et les associations entre rôles et formations ne sont pas validés par les écoles.
-- Équilibre du panneau sur les 256 parcours possibles (v0.4.1) : de 12,9 % (Chimie) à 42,2 % (Architecture) selon la formation ; chaque école apparaît dans au moins 50 % des panneaux. À revoir après les essais.
+- Équilibre du panneau sur les 256 parcours possibles (v0.4.2) : de 16,4 % (Ostéopathie, un seul rôle) à 39,1 % (Travail social) selon la formation ; chaque école apparaît dans au moins 50 % des panneaux. À revoir après les essais.
 - Les textes nouveaux de la v0.4 (missions, panneau, carnet) sont en français seulement ; treize clés d'interface restent à traduire.
 - Une partie des règles d'admission reste à relire. Le prototype ne vérifie aucune admission individuelle.
 - Les traductions allemande et anglaise sont à relire.

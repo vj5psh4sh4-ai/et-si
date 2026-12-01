@@ -82,3 +82,11 @@ Flux à vérifier :
 - Panneau : « Parce que tu as choisi : [rôle] (mission N) »
 - Carnet : rôles des missions sans pastille de réponse
 - Fiche formation : « Le chemin » en colonne verticale, à 375, 768 et 1024 px
+
+## Changement v0.4.2 (panneau « Des pistes à creuser », rôles du coin repas)
+Flux à vérifier :
+- Panneau : titre « Des pistes à creuser », sous-titre « Découvre les quatre Hautes écoles sur notre stand ! »
+- Flèches : filière et école en gras, sans coupure de « HEIA-FR » à 375 px ; raison dans la flèche
+- Coin repas : quatre rôles (Architecture, Économie d'entreprise, Chimie, Travail social), pas d'ostéopathie
+- Ancien lien v0.4.0 ou v0.4.1 avec un rôle retiré : s'ouvre, le rôle retiré est ignoré
+- Démo Alex : Architecture, Ostéopathie, Travail social

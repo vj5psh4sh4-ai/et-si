@@ -27,7 +27,7 @@ import { MissionPlay, MissionTrail, RolesExplorer } from './screens/Missions';
 import { NotebookScreen } from './screens/Notebook';
 import { AboutScreen } from './screens/About';
 
-const APP_VERSION = '0.4.1';
+const APP_VERSION = '0.4.2';
 
 const QUERY = new URLSearchParams(window.location.search);
 const IS_STAND = QUERY.get('stand') === '1';
