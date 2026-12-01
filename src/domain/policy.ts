@@ -22,6 +22,10 @@ export const CHOICE_VALUES = [0, 1.5, 3] as const;
 
 /** Valeur moteur des retours de mission (règle 9). « Je ne sais pas » reste non renseigné. */
 export const FEEDBACK_VALUES: Record<string, number | null> = {
+  oui: 3,
+  un_peu: 1.5,
+  pas_pour_moi: 0,
+  // valeurs de la v0.3.1, gardées pour les anciens carnets et liens
   refaire: 3,
   en_vrai: 2,
   autre_chose: 0,
@@ -34,5 +38,16 @@ export const CARDS_WEIGHT = 0.6;
 /** Adresse publique utilisée dans les liens et codes QR (décision 7 en attente : adresse stable à fixer). */
 export const PUBLIC_URL: string | null = env.VITE_PUBLIC_URL ?? null;
 
-export const STAND_IDLE_SECONDS = 45;
-export const STAND_WARNING_SECONDS = 10;
+/** Retours qui comptent comme « aimé » pour les raisons du panneau. */
+export const POSITIVE_FEEDBACKS = ['oui', 'un_peu', 'refaire', 'en_vrai'];
+
+/**
+ * Bonus direct au Bachelor visé par un rôle (option 1 validée le 1er décembre 2026), en points de score,
+ * multiplié par la valeur de la réponse (Oui 1, Un peu 0,5). Il départage Soins infirmiers et Ostéopathie,
+ * dont les profils d'intérêts sont identiques dans le référentiel. Proposition à mesurer (WP5).
+ */
+export const ROLE_BONUS = 6;
+
+/** Mode stand : avertissement après 60 s sans geste, remise à zéro à 75 s (V4-38). */
+export const STAND_IDLE_SECONDS = 60;
+export const STAND_WARNING_SECONDS = 15;

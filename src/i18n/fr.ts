@@ -384,6 +384,20 @@ export const fr = {
   'nb.summary.name': 'Pseudonyme',
   'nb.summary.anonymous': 'Anonyme',
   'share.qr.title': 'Code QR',
+  // --- v0.4 : parcours en missions et menu du bas
+  'home.v4.title': 'Et si tu partais en mission ?',
+  'home.v4.lead': 'Quatre missions, et ton panneau prend forme.',
+  'home.v4.cta': 'Créer mon personnage',
+  'home.v4.resume': 'Continuer mes missions',
+  'home.v4.panel': 'Revoir mon panneau',
+  'menu.explore': 'Autres façons d’explorer',
+  'menu.title': 'Autres façons d’explorer',
+  'menu.doors': 'Toutes les formations',
+  'menu.cfc': 'Partir d’un métier',
+  'menu.roles': 'Essayer d’autres rôles',
+  'menu.cards': 'Le jeu des douze cartes',
+  'menu.paths': 'Les chemins en détail',
+  'menu.about': 'À propos et mentions',
 } as const;
 
 export type Key = keyof typeof fr;

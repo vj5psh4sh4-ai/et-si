@@ -4,7 +4,7 @@ import { computePanel } from '../profile';
 import { decodeShare, encodeShare, readShareHash, shareUrl } from '../share';
 import { isVisible } from '../policy';
 import { PM } from '../data';
-import { MISSIONS } from '../../data/missions';
+import { ALL_MISSIONS as MISSIONS } from '../journey';
 import type { ActivityFeedback } from '../../types';
 import { fullAnswers, playExpress } from './personas';
 
@@ -49,6 +49,27 @@ describe('lien à emporter', () => {
   it('peut partir sans pseudonyme', () => {
     const nb = { ...freshNotebook({ ...DEFAULT_PROFILE, nickname: 'Léa' }), answers: playExpress('lea') };
     expect(decodeShare(encodeShare(nb, 'fr', false))!.notebook.profile.nickname).toBe('');
+  });
+  it('rouvre un lien de la v0.3.1 (format 1)', () => {
+    // Lien produit par le code de la v0.3.1 (commit 89e6fbc) : Noé, CO 10H, huit cartes, un rôle, une filière gardée.
+    const back = decodeShare('EwA8d5gEEgAAAAyAAAAAAAANIAAAAACgBInN-HUg')!;
+    expect(back).not.toBeNull();
+    expect(back.notebook.profile.nickname).toBe('Noé');
+    expect(back.notebook.profile.schoolYear).toBe(10);
+    expect(back.notebook.answers).toEqual({ q05: 2, q04: 2, q03: 1, q07: 2, q16: 0, q02: 2, q12: 1, q15: 1 });
+    expect(back.notebook.feedbacks.map((f) => [f.missionId, f.choiceId, f.feedback])).toEqual([['lieu-se-retrouver', 'lieu-ecouter', 'refaire']]);
+    expect(back.notebook.savedProgrammeIds).toEqual(['ba_hets_ts']);
+    expect(computePanel(back.notebook).status).toBe('ready');
+  });
+  it('garde un parcours v0.4 par identifiant de rôle (format 2)', async () => {
+    const { createDemoNotebook } = await import('../../engine/recommendation');
+    const { journeyState } = await import('../journey');
+    const { signpostOf } = await import('../signpost');
+    const nb = createDemoNotebook();
+    const back = decodeShare(encodeShare(nb, 'fr'))!;
+    expect(back.notebook.feedbacks.map((f) => [f.missionId, f.choiceId, f.feedback])).toEqual(nb.feedbacks.map((f) => [f.missionId, f.choiceId, f.feedback]));
+    const arrows = (n: typeof nb) => signpostOf(computePanel(n), n.feedbacks, journeyState(n.feedbacks).missionIds).arrows;
+    expect(arrows(back.notebook)).toEqual(arrows(nb));
   });
   it('refuse un lien illisible sans planter', () => {
     expect(decodeShare('')).toBeNull();

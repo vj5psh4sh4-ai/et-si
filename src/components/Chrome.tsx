@@ -1,35 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { BookOpen, DoorOpen, Map, Signpost, X } from 'lucide-react';
-import type { AppApi, Screen } from '../appApi';
+import { BookOpen, ChevronDown, DoorOpen, Info, Layers, Map, PlayCircle, Route, Wrench, X } from 'lucide-react';
+import type { AppApi } from '../appApi';
 import { useI18n, type Key } from '../i18n';
 import { LANGS } from '../i18n/lang';
 import { AvatarIcon } from './Avatars';
 import { SignpostMark } from './Illustrations';
 
-interface NavItem {
-  id: Screen;
-  key: Key;
-  icon: React.ElementType;
-  match: Screen[];
-}
-
-const NAV: NavItem[] = [
-  { id: 'panel', key: 'nav.panel', icon: Signpost, match: ['panel', 'cards', 'share'] },
-  { id: 'doors', key: 'nav.doors', icon: DoorOpen, match: ['doors', 'sheet', 'cfc'] },
-  { id: 'hub', key: 'nav.missions', icon: Map, match: ['hub', 'mission', 'character', 'start', 'entry'] },
-  { id: 'notebook', key: 'nav.notebook', icon: BookOpen, match: ['notebook'] },
-];
-
-/** Entrées visibles : le stand se limite au panneau et aux portes ; sans questionnaire, pas de panneau. */
-function navFor(app: AppApi): NavItem[] {
-  return NAV.filter((n) => {
-    if (n.id === 'panel' && !app.cardsEnabled) return false;
-    if (app.isStand && (n.id === 'hub' || n.id === 'notebook')) return false;
-    return true;
-  });
-}
-
-const open = (app: AppApi, n: NavItem) => (n.id === 'hub' ? app.openMissions() : app.go(n.id));
 const keptCount = (app: AppApi) => app.notebook.savedProgrammeIds.length + app.notebook.savedCfc.length;
 
 export const LangSwitch: React.FC = () => {
@@ -45,6 +21,7 @@ export const LangSwitch: React.FC = () => {
   );
 };
 
+/** Barre du haut v0.4 : logo, langue, personnage, carnet. Plus d'onglets au premier niveau (V4-29). */
 export const Header: React.FC<{ app: AppApi }> = ({ app }) => {
   const { t } = useI18n();
   const attract = app.isStand && app.screen === 'home';
@@ -55,31 +32,29 @@ export const Header: React.FC<{ app: AppApi }> = ({ app }) => {
         <SignpostMark size={30} />
         <span>{t('app.name')}</span>
       </button>
-      {!attract && (
-        <nav aria-label={t('nav.main')} className="top-nav">
-          {navFor(app).map((n) => {
-            const active = n.match.includes(app.screen);
-            return (
-              <button key={n.id} type="button" className={active ? 'active' : ''} aria-current={active ? 'page' : undefined} onClick={() => open(app, n)}>
-                {t(n.key)}
-                {n.id === 'notebook' && count > 0 && <span className="nav-count">{count}</span>}
-              </button>
-            );
-          })}
-        </nav>
-      )}
       <div className="top-tools">
         <LangSwitch />
-        {app.isStand ? (
-          !attract && (
-            <button type="button" className="btn btn-small btn-ink stand-finish" onClick={app.standReset}>
-              <X size={16} aria-hidden="true" /> {t('stand.finish')}
-            </button>
-          )
-        ) : (
+        {!attract && (
           <button type="button" className="player-pill" onClick={() => app.go('character')} title={t('nav.character')} aria-label={t('nav.character')}>
             <AvatarIcon avatarId={app.notebook.profile.avatarId} color={app.notebook.profile.color} size={34} decorative />
             <span className="player-name">{app.notebook.profile.nickname || t('nav.character.default')}</span>
+          </button>
+        )}
+        {!attract && (
+          <button
+            type="button"
+            className={`notebook-btn ${app.screen === 'notebook' ? 'active' : ''}`}
+            onClick={() => app.go('notebook')}
+            aria-current={app.screen === 'notebook' ? 'page' : undefined}
+          >
+            <BookOpen size={20} aria-hidden="true" />
+            <span className="notebook-label">{t('nav.notebook')}</span>
+            {count > 0 && <span className="nav-count">{count}</span>}
+          </button>
+        )}
+        {app.isStand && !attract && (
+          <button type="button" className="btn btn-small btn-ink stand-finish" onClick={app.standReset}>
+            <X size={16} aria-hidden="true" /> {t('stand.finish')}
           </button>
         )}
       </div>
@@ -87,29 +62,48 @@ export const Header: React.FC<{ app: AppApi }> = ({ app }) => {
   );
 };
 
-/** Écrans plein cadre, sans barre du bas : accueil, point de départ et cartes. */
-const NO_BOTTOM_NAV: Screen[] = ['home', 'situation', 'cards'];
+interface MenuItem {
+  key: Key;
+  icon: React.ElementType;
+  run: (app: AppApi) => void;
+  show?: (app: AppApi) => boolean;
+}
 
-export const BottomNav: React.FC<{ app: AppApi }> = ({ app }) => {
+const MENU: MenuItem[] = [
+  { key: 'menu.doors', icon: DoorOpen, run: (app) => app.go('doors') },
+  { key: 'menu.cfc', icon: Wrench, run: (app) => app.go('cfc') },
+  { key: 'menu.roles', icon: Map, run: (app) => app.go('roles') },
+  { key: 'menu.cards', icon: Layers, run: (app) => app.startExpress(), show: (app) => app.cardsEnabled },
+  { key: 'menu.paths', icon: Route, run: (app) => app.go('paths') },
+  // Démo « Alex » (V4-48) : le libellé existe déjà dans les trois langues.
+  { key: 'home.demo', icon: PlayCircle, run: (app) => app.startDemo(), show: (app) => !app.isDemo && !app.isShared },
+  { key: 'menu.about', icon: Info, run: (app) => app.go('about') },
+];
+
+/** Menu discret du bas « Autres façons d'explorer » : tout ce qui n'est pas au premier niveau (V4-30). */
+export const ExploreMenu: React.FC<{ app: AppApi }> = ({ app }) => {
   const { t } = useI18n();
-  if (NO_BOTTOM_NAV.includes(app.screen)) return null;
-  const items = navFor(app);
-  const count = keptCount(app);
+  const [open, setOpen] = useState(false);
+  useEffect(() => setOpen(false), [app.screen]);
   return (
-    <nav className="bottom-nav no-print" aria-label={t('nav.quick')} style={{ gridTemplateColumns: `repeat(${items.length}, 1fr)` }}>
-      {items.map((n) => {
-        const Icon = n.icon;
-        const active = n.match.includes(app.screen);
-        return (
-          <button key={n.id} type="button" className={active ? 'active' : ''} aria-current={active ? 'page' : undefined} onClick={() => open(app, n)}>
-            <span className="bn-icon">
-              <Icon size={22} aria-hidden="true" />
-              {n.id === 'notebook' && count > 0 && <span className="nav-count">{count}</span>}
-            </span>
-            <span>{t(n.key)}</span>
-          </button>
-        );
-      })}
+    <nav className="explore-menu no-print" aria-label={t('menu.title')}>
+      <button type="button" className="explore-toggle" aria-expanded={open} aria-controls="explore-list" onClick={() => setOpen((o) => !o)}>
+        {t('menu.explore')} <ChevronDown size={16} aria-hidden="true" className={open ? 'flip' : ''} />
+      </button>
+      {open && (
+        <ul id="explore-list" className="explore-list">
+          {MENU.filter((m) => !m.show || m.show(app)).map((m) => {
+            const Icon = m.icon;
+            return (
+              <li key={m.key}>
+                <button type="button" onClick={() => m.run(app)}>
+                  <Icon size={18} aria-hidden="true" /> {t(m.key)}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </nav>
   );
 };

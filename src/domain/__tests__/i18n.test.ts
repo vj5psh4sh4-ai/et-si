@@ -22,6 +22,14 @@ describe('traductions', () => {
       expect(en[k].trim().length, k).toBeGreaterThan(0);
     }
   });
+  it('listent les clés v0.4 encore en français en allemand et en anglais (V4-58)', () => {
+    // Textes identiques par nature (sigles, années, mots communs) : pas à traduire.
+    const SAME = ['app.name', 'nav.missions', 'sit.9', 'sit.10', 'sit.11', 'sit.short.co', 'sit.short.college', 'sit.short.ecg', 'sheet.sources.title', 'cfc.plusYears', 'nb.liked.missions', 'about.version', 'panel.blades'];
+    // À traduire après la v0.4 : liste reprise dans et-si-v04-textes-a-traduire-2026-12-01.md.
+    const TO_TRANSLATE = ['home.v4.title', 'home.v4.lead', 'home.v4.cta', 'home.v4.resume', 'home.v4.panel', 'menu.explore', 'menu.title', 'menu.doors', 'menu.cfc', 'menu.roles', 'menu.cards', 'menu.paths', 'menu.about'];
+    const same = (Object.keys(fr) as (keyof typeof fr)[]).filter((k) => de[k] === fr[k] || en[k] === fr[k]).filter((k) => !SAME.includes(k));
+    expect(same.sort()).toEqual([...TO_TRANSLATE].sort());
+  });
   it('ne contiennent ni tiret cadratin ni pourcentage affiché au visiteur', () => {
     for (const dict of [fr, de, en]) for (const [k, v] of Object.entries(dict)) {
       expect(v, k).not.toMatch(/—/);

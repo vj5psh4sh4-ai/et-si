@@ -1,76 +1,156 @@
 import React from 'react';
-import { ArrowLeft, ArrowRight, Check, Map, RefreshCw, Signpost, Sparkles } from 'lucide-react';
-import type { AppApi, MissionStep } from '../appApi';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Building2,
+  Check,
+  Coins,
+  Compass,
+  FlaskConical,
+  Hand,
+  HeartPulse,
+  PenTool,
+  Signpost,
+  Smartphone,
+  Users,
+  Wrench,
+  Zap,
+} from 'lucide-react';
+import type { AppApi } from '../appApi';
+import { AvatarIcon } from '../components/Avatars';
 import { FrenchOnlyNote } from '../components/Chrome';
 import { MicroActivityWidget } from '../components/MicroActivityWidget';
 import { MISSION_ACCENTS, MissionScene } from '../components/Illustrations';
-import { getInitialPreferredTags } from '../engine/recommendation';
-import { FEEDBACK_OPTIONS, FEEDBACK_SHORT, TAG_LABELS } from '../data/ui';
-import { useI18n } from '../i18n';
+import { FEEDBACK_OPTIONS, FEEDBACK_QUESTION } from '../data/ui';
+import { ALL_MISSIONS, EARLY_EXIT_AFTER, JOURNEY_LENGTH, ROLE_PROGRAMME, findMission, isJourneyMission, lastFeedback } from '../domain/journey';
 import type { Mission } from '../types';
 
-function triedChoiceIds(app: AppApi, missionId: string) {
-  return new Set(app.notebook.feedbacks.filter((f) => f.missionId === missionId).map((f) => f.choiceId));
-}
+/** Pictogramme du rôle, d'après le Bachelor visé. */
+const ROLE_ICONS: Record<string, React.ElementType> = {
+  ba_heia_ge: Zap,
+  ba_heia_archi: PenTool,
+  ba_heia_gc: Building2,
+  ba_heia_isc: Smartphone,
+  ba_heia_gm: Wrench,
+  ba_heia_chimie: FlaskConical,
+  ba_heg_ee: Coins,
+  ba_hets_ts: Users,
+  ba_heds_si: HeartPulse,
+  ba_heds_osteo: Hand,
+};
+const roleIcon = (choiceId: string): React.ElementType => ROLE_ICONS[ROLE_PROGRAMME[choiceId]] ?? Compass;
 
-/* ---------- Carte des missions ---------- */
+/* ---------- Le sentier des missions ---------- */
 
-export const MissionHub: React.FC<{ app: AppApi }> = ({ app }) => {
+export const MissionTrail: React.FC<{ app: AppApi }> = ({ app }) => {
   const p = app.notebook.profile;
-  const hasPrefs = getInitialPreferredTags(p).length > 0;
-  const { lang, t } = useI18n();
+  const j = app.journey;
+  const steps = Array.from({ length: JOURNEY_LENGTH }, (_, i) => j.missionIds[i] ?? null);
+  const next = j.nextId ? findMission(j.nextId) : null;
+  const finished = !next;
   return (
-    <section className="page" lang="fr">
+    <section className="page trail-page" lang="fr">
       <FrenchOnlyNote k="note.frenchOnly.missions" />
       <header className="page-head">
-        <p className="eyebrow">Carte des missions</p>
-        <h1 className="page-title">Choisis un projet à rejoindre</h1>
-        <p className="page-lead">
-          Dans chaque mission, tu peux essayer plusieurs rôles. Aucun n’est noté : on cherche ce qui te donne envie d’aller plus loin.
-        </p>
-        {hasPrefs && (
-          <p className="hint-line">
-            <Sparkles size={16} aria-hidden="true" /> L’ordre des missions suit ce que tu as choisi à l’entrée. Toutes restent ouvertes.
-          </p>
-        )}
+        <h1 className="page-title">{finished ? 'Ton panneau est prêt' : j.done === 0 ? 'Ton sentier' : `Encore ${JOURNEY_LENGTH - j.done} mission${JOURNEY_LENGTH - j.done > 1 ? 's' : ''}`}</h1>
       </header>
 
-      {p.ideaText && (
-        <div className="idea-callout">
-          <span className="idea-label">Ton idée</span>
-          <p>« {p.ideaText} »</p>
+      <ol className="trail" aria-label={`${j.done} mission${j.done > 1 ? 's' : ''} terminée${j.done > 1 ? 's' : ''} sur ${JOURNEY_LENGTH}`}>
+        {steps.map((id, i) => {
+          const m = id ? findMission(id) : null;
+          const done = !!id && !!lastFeedback(app.notebook.feedbacks, id);
+          const here = id !== null && id === j.nextId;
+          const accent = m ? MISSION_ACCENTS[m.illustrationId].accent : undefined;
+          return (
+            <li key={i} className={`trail-step ${done ? 'done' : ''} ${here ? 'here' : ''} ${m ? '' : 'hidden-step'}`} style={accent ? { ['--m-accent' as string]: accent } : undefined}>
+              <span className="trail-dot" aria-hidden="true">
+                {done ? <Check size={18} strokeWidth={3} /> : i + 1}
+              </span>
+              <span className="trail-label">
+                <small>Mission {i + 1}</small>
+                <strong>{m ? m.title : 'À découvrir'}</strong>
+              </span>
+              {here && (
+                <span className="trail-player" aria-hidden="true">
+                  <AvatarIcon avatarId={p.avatarId} color={p.color} size={44} decorative />
+                </span>
+              )}
+            </li>
+          );
+        })}
+        {finished && (
+          <li className="trail-step trail-end here">
+            <span className="trail-dot" aria-hidden="true">
+              <Signpost size={18} />
+            </span>
+            <span className="trail-label">
+              <strong>Ton panneau</strong>
+            </span>
+            <span className="trail-player" aria-hidden="true">
+              <AvatarIcon avatarId={p.avatarId} color={p.color} size={44} decorative />
+            </span>
+          </li>
+        )}
+      </ol>
+
+      {next ? (
+        <div className="trail-next" style={{ ['--m-accent' as string]: MISSION_ACCENTS[next.illustrationId].accent }}>
+          <div className="trail-next-art">
+            <MissionScene id={next.illustrationId} />
+          </div>
+          <div className="trail-next-body">
+            <h2>{next.title}</h2>
+            <p>{next.intro}</p>
+            <button type="button" className="btn btn-primary btn-lg" onClick={() => app.openMission(next.id, 'journey')}>
+              {j.done === 0 ? 'Commencer' : 'Partir'} <ArrowRight size={20} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="action-row">
+          <button type="button" className="btn btn-primary btn-lg" onClick={() => app.go('panel')}>
+            <Signpost size={20} aria-hidden="true" /> Voir mon panneau
+          </button>
         </div>
       )}
 
-      <div className="mission-grid">
-        {app.orderedMissions.map((m, i) => (
-          <MissionCard key={m.id} app={app} mission={m} suggested={hasPrefs && i === 0} />
-        ))}
-      </div>
-
-      {app.notebook.feedbacks.length > 0 && (
-        <div className="hub-foot">
-          <p>
-            Tu as déjà essayé <strong>{app.notebook.feedbacks.length}</strong> rôle{app.notebook.feedbacks.length > 1 ? 's' : ''}.
-          </p>
-          <button type="button" className="btn btn-secondary" lang={lang} onClick={() => app.go('panel')}>
-            <Signpost size={18} aria-hidden="true" /> {t('missions.toPanel')}
+      {next && j.done >= EARLY_EXIT_AFTER && (
+        <p className="trail-early">
+          <button type="button" className="btn-link" onClick={() => app.go('panel')}>
+            Voir mon panneau maintenant
           </button>
-        </div>
+        </p>
       )}
     </section>
   );
 };
 
-const MissionCard: React.FC<{ app: AppApi; mission: Mission; suggested: boolean }> = ({ app, mission, suggested }) => {
-  const tried = triedChoiceIds(app, mission.id);
+/* ---------- Essayer d'autres rôles ---------- */
+
+export const RolesExplorer: React.FC<{ app: AppApi }> = ({ app }) => (
+  <section className="page" lang="fr">
+    <FrenchOnlyNote k="note.frenchOnly.missions" />
+    <header className="page-head">
+      <h1 className="page-title">Essayer d’autres rôles</h1>
+      <p className="page-lead">Toutes les missions, y compris celles de la version précédente. Joue autant de rôles que tu veux.</p>
+    </header>
+    <div className="mission-grid">
+      {ALL_MISSIONS.map((m) => (
+        <MissionCard key={m.id} app={app} mission={m} />
+      ))}
+    </div>
+  </section>
+);
+
+const MissionCard: React.FC<{ app: AppApi; mission: Mission }> = ({ app, mission }) => {
+  const tried = new Set(app.notebook.feedbacks.filter((f) => f.missionId === mission.id).map((f) => f.choiceId));
   const total = mission.scene.choices.length;
   const accent = MISSION_ACCENTS[mission.illustrationId].accent;
   return (
     <article className="mission-card" style={{ ['--m-accent' as string]: accent }}>
       <div className="mission-card-art">
         <MissionScene id={mission.illustrationId} />
-        {suggested && <span className="pill pill-sign">Suggérée pour commencer</span>}
+        {!isJourneyMission(mission.id) && <span className="pill pill-soft">Version longue</span>}
       </div>
       <div className="mission-card-body">
         <h2>{mission.title}</h2>
@@ -81,200 +161,156 @@ const MissionCard: React.FC<{ app: AppApi; mission: Mission; suggested: boolean 
               <span key={c.id} className={tried.has(c.id) ? 'on' : ''} />
             ))}
           </span>
-          <span>
-            {tried.size === 0 ? `${total} rôles à essayer` : `${tried.size} / ${total} rôles essayés`}
-          </span>
+          <span>{tried.size === 0 ? `${total} rôles` : `${tried.size} / ${total} rôles essayés`}</span>
         </div>
-        <button type="button" className="btn btn-primary btn-block" onClick={() => app.openMission(mission.id)}>
-          {tried.size === 0 ? 'Rejoindre le projet' : 'Essayer un autre rôle'} <ArrowRight size={18} aria-hidden="true" />
+        <button type="button" className="btn btn-primary btn-block" onClick={() => app.openMission(mission.id, 'free')}>
+          Jouer <ArrowRight size={18} aria-hidden="true" />
         </button>
       </div>
     </article>
   );
 };
 
-/* ---------- Mission en cours ---------- */
+/* ---------- Une mission, trois temps ---------- */
 
-const STEPS: { id: MissionStep; label: string }[] = [
-  { id: 'role', label: 'Choisir un rôle' },
-  { id: 'activity', label: 'Agir' },
-  { id: 'debrief', label: 'Voir le résultat' },
-  { id: 'fork', label: 'Bifurquer' },
-];
+const TEMPS = ['Choisis ton rôle', 'À toi de jouer', 'Pour de vrai ?'];
 
 export const MissionPlay: React.FC<{ app: AppApi }> = ({ app }) => {
   const m = app.currentMission;
-  const tried = triedChoiceIds(app, m.id);
-  const stepIdx = STEPS.findIndex((s) => s.id === app.missionStep);
+  const inJourney = app.missionMode === 'journey';
   const accent = MISSION_ACCENTS[m.illustrationId].accent;
-  const remaining = m.scene.choices.filter((c) => !tried.has(c.id)).length;
+  const temps = app.missionStep === 'role' ? 0 : app.missionStep === 'activity' ? 1 : 2;
+  const position = app.journey.missionIds.indexOf(m.id);
   const stageRef = React.useRef<HTMLDivElement>(null);
   const firstRender = React.useRef(true);
   React.useEffect(() => {
-    if (firstRender.current) { firstRender.current = false; return; }
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
     const el = stageRef.current;
     if (el && el.getBoundingClientRect().top < 0) {
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
     }
   }, [app.missionStep, app.activeChoice?.id]);
-  const { lang, t } = useI18n();
+  // Après la réponse : sur le sentier, la mission suivante ; hors sentier, retour à la liste.
+  const lastOfJourney = inJourney && app.journey.done >= JOURNEY_LENGTH;
 
   return (
-    <section className="page mission-page" lang="fr" style={{ ['--m-accent' as string]: accent }}>
+    <section className="page mission-page v4" lang="fr" style={{ ['--m-accent' as string]: accent }}>
       <FrenchOnlyNote k="note.frenchOnly.missions" />
-      <button type="button" className="back-link" onClick={() => app.go('hub')}>
-        <ArrowLeft size={18} aria-hidden="true" /> Toutes les missions
+      <button type="button" className="back-link" onClick={() => app.go(inJourney ? 'hub' : 'roles')}>
+        <ArrowLeft size={18} aria-hidden="true" /> {inJourney ? 'Le sentier' : 'Tous les rôles'}
       </button>
 
-      <div className="mission-layout">
-        <aside className="mission-aside">
-          <div className="mission-aside-art">
-            <MissionScene id={m.illustrationId} />
-          </div>
-          <div className="mission-aside-body">
-            <p className="eyebrow">Mission</p>
-            <h1 className="mission-title">{m.title}</h1>
-            <p>{m.intro}</p>
-            <h2 className="aside-sub">Rôles dans ce projet</h2>
-            <ul className="aside-roles">
-              {m.scene.choices.map((c) => {
-                const fb = app.notebook.feedbacks.find((f) => f.missionId === m.id && f.choiceId === c.id);
-                const current = app.activeChoice?.id === c.id;
+      <div className="mission-head">
+        <div className="mission-head-art">
+          <MissionScene id={m.illustrationId} />
+        </div>
+        <div className="mission-head-body">
+          {inJourney && position >= 0 && (
+            <p className="eyebrow">
+              Mission {position + 1} sur {JOURNEY_LENGTH}
+            </p>
+          )}
+          <h1 className="mission-title">{m.title}</h1>
+          <p className="mission-intro">{m.intro}</p>
+        </div>
+      </div>
+
+      <div className="stage" ref={stageRef}>
+        <ol className="stage-steps" aria-label={`Étape ${temps + 1} sur 3 : ${TEMPS[temps]}`}>
+          {TEMPS.map((label, i) => (
+            <li key={label} className={i < temps ? 'done' : i === temps ? 'current' : ''}>
+              <span className="ss-dot">{i < temps ? <Check size={12} strokeWidth={3} /> : i + 1}</span>
+              <span className="ss-label">{label}</span>
+            </li>
+          ))}
+        </ol>
+
+        {app.missionStep === 'role' && (
+          <div className="stage-body">
+            <h2 className="stage-title">Choisis ton rôle</h2>
+            <div className="role-grid role-grid-v4">
+              {m.scene.choices.map((ch) => {
+                const Icon = roleIcon(ch.id);
                 return (
-                  <li key={c.id} className={`${fb ? 'done' : ''} ${current ? 'current' : ''}`}>
-                    <span className="aside-role-mark" aria-hidden="true">
-                      {fb ? <Check size={14} strokeWidth={3} /> : null}
+                  <button key={ch.id} type="button" className="role-card role-card-v4" onClick={() => app.pickRole(ch)}>
+                    <span className="role-icon" aria-hidden="true">
+                      <Icon size={26} />
                     </span>
-                    <span>
-                      {c.label}
-                      {fb && <small>{FEEDBACK_SHORT[fb.feedback]}</small>}
-                    </span>
-                  </li>
+                    <strong>{ch.label}</strong>
+                    {ch.description && !isJourneyMission(m.id) && <span className="role-desc">{ch.description}</span>}
+                  </button>
                 );
               })}
-            </ul>
+            </div>
           </div>
-        </aside>
+        )}
 
-        <div className="stage" ref={stageRef}>
-          <ol className="stage-steps" aria-label={`Étape ${stepIdx + 1} sur 4 : ${STEPS[stepIdx].label}`}>
-            {STEPS.map((s, i) => (
-              <li key={s.id} className={i < stepIdx ? 'done' : i === stepIdx ? 'current' : ''}>
-                <span className="ss-dot">{i < stepIdx ? <Check size={12} strokeWidth={3} /> : i + 1}</span>
-                <span className="ss-label">{s.label}</span>
-              </li>
-            ))}
-          </ol>
+        {app.missionStep === 'activity' && app.activeChoice && (
+          <div className="stage-body">
+            <div className="role-banner">
+              <span>
+                Ton rôle : <strong>{app.activeChoice.label}</strong>
+              </span>
+              <button type="button" className="btn-link" onClick={app.backToRoles}>
+                Changer de rôle
+              </button>
+            </div>
+            <MicroActivityWidget key={app.activeChoice.id} activity={app.activeChoice.microActivity} onComplete={app.completeActivity} />
+          </div>
+        )}
 
-          {app.missionStep === 'role' && (
-            <div className="stage-body">
-              <h2 className="stage-title">{m.scene.prompt}</h2>
-              <div className="role-grid">
-                {m.scene.choices.map((ch) => (
-                  <button key={ch.id} type="button" className="role-card" onClick={() => app.pickRole(ch)}>
-                    <span className="role-card-top">
-                      <strong>{ch.label}</strong>
-                      {tried.has(ch.id) && <span className="pill pill-done">Déjà essayé</span>}
-                    </span>
-                    <span className="role-desc">{ch.description}</span>
-                    <span className="tag-row">
-                      {ch.tags.map((t) => (
-                        <span key={t} className="tag">
-                          {TAG_LABELS[t]}
-                        </span>
-                      ))}
-                    </span>
-                    <span className="role-go" aria-hidden="true">
-                      <ArrowRight size={18} />
-                    </span>
+        {app.missionStep === 'debrief' && app.activeChoice && app.consequenceText && (
+          <div className="stage-body">
+            <div className="consequence-card">
+              <p className="consequence-text">{app.consequenceText}</p>
+            </div>
+            <fieldset className="fieldset feedback-set">
+              <legend className="stage-title">{FEEDBACK_QUESTION}</legend>
+              <div className="feedback-grid feedback-grid-v4">
+                {FEEDBACK_OPTIONS.map((fb) => {
+                  const on = app.feedbackGiven === fb.id;
+                  return (
+                    <button
+                      key={fb.id}
+                      type="button"
+                      className={`feedback-btn ${on ? 'selected' : ''}`}
+                      aria-pressed={on}
+                      onClick={() => app.giveFeedback(fb.id)}
+                    >
+                      <strong>{fb.label}</strong>
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
+            <div className="action-row">
+              {inJourney ? (
+                lastOfJourney ? (
+                  <button type="button" className="btn btn-primary btn-lg" disabled={!app.feedbackGiven} onClick={() => app.go('panel')}>
+                    <Signpost size={20} aria-hidden="true" /> Voir mon panneau
                   </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {app.missionStep === 'activity' && app.activeChoice && (
-            <div className="stage-body">
-              <div className="role-banner">
-                <span>
-                  Ton rôle : <strong>{app.activeChoice.label}</strong>
-                </span>
-                <button type="button" className="btn-link" onClick={app.backToRoles}>
-                  Changer de rôle
-                </button>
-              </div>
-              <MicroActivityWidget key={app.activeChoice.id} activity={app.activeChoice.microActivity} onComplete={app.completeActivity} />
-            </div>
-          )}
-
-          {app.missionStep === 'debrief' && app.activeChoice && app.consequenceText && (
-            <div className="stage-body">
-              <div className="consequence-card">
-                <p className="eyebrow">Ce qui se passe dans le projet</p>
-                <p className="consequence-text">{app.consequenceText}</p>
-              </div>
-              <fieldset className="fieldset feedback-set">
-                <legend className="stage-title">« {app.activeChoice.activityLabel} » : tu aimerais…</legend>
-                <div className="feedback-grid">
-                  {FEEDBACK_OPTIONS.map((fb) => {
-                    const on = app.feedbackGiven === fb.id;
-                    return (
-                      <button
-                        key={fb.id}
-                        type="button"
-                        className={`feedback-btn ${on ? 'selected' : ''}`}
-                        aria-pressed={on}
-                        onClick={() => app.giveFeedback(fb.id)}
-                      >
-                        <strong>{fb.label}</strong>
-                        <span>{fb.hint}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </fieldset>
-              <div className="action-row">
-                <button type="button" className="btn btn-primary" disabled={!app.feedbackGiven} onClick={app.toFork}>
-                  Et maintenant ? <ArrowRight size={18} aria-hidden="true" />
-                </button>
-                {!app.feedbackGiven && <span className="micro-helper">Choisis une réponse pour continuer. « Je ne sais pas encore » compte aussi.</span>}
-              </div>
-            </div>
-          )}
-
-          {app.missionStep === 'fork' && app.activeChoice && (
-            <div className="stage-body">
-              {app.feedbackGiven && (
-                <p className="saved-note" role="status">
-                  <Check size={16} strokeWidth={3} aria-hidden="true" /> Noté dans ton carnet : « {app.activeChoice.activityLabel} », {FEEDBACK_SHORT[app.feedbackGiven].toLowerCase()}.
-                </p>
+                ) : (
+                  <button type="button" className="btn btn-primary btn-lg" disabled={!app.feedbackGiven} onClick={() => app.go('hub')}>
+                    Mission suivante <ArrowRight size={20} aria-hidden="true" />
+                  </button>
+                )
+              ) : (
+                <>
+                  <button type="button" className="btn btn-primary" disabled={!app.feedbackGiven} onClick={app.backToRoles}>
+                    Essayer un autre rôle
+                  </button>
+                  <button type="button" className="btn btn-ghost" disabled={!app.feedbackGiven} onClick={() => app.go('roles')}>
+                    Autre mission
+                  </button>
+                </>
               )}
-              <h2 className="stage-title">Et maintenant, quel chemin prends-tu ?</h2>
-              <div className="fork-grid">
-                <button type="button" className="fork-card" onClick={app.backToRoles}>
-                  <RefreshCw size={24} aria-hidden="true" />
-                  <strong>Essayer un autre rôle</strong>
-                  <span>
-                    {remaining > 0
-                      ? `Même projet, autre regard. ${remaining} rôle${remaining > 1 ? 's' : ''} pas encore essayé${remaining > 1 ? 's' : ''}.`
-                      : 'Tu as essayé tous les rôles. Tu peux en refaire un.'}
-                  </span>
-                </button>
-                <button type="button" className="fork-card" onClick={app.nextMission}>
-                  <Map size={24} aria-hidden="true" />
-                  <strong>Changer de mission</strong>
-                  <span>Rejoindre un autre projet avec d’autres situations.</span>
-                </button>
-                <button type="button" className="fork-card fork-card-sign" lang={lang} onClick={() => app.go('panel')}>
-                  <Signpost size={24} aria-hidden="true" />
-                  <strong>{t('missions.toPanel')}</strong>
-                  <span>{t('missions.toPanel.text')}</span>
-                </button>
-              </div>
             </div>
-          )}
-        </div>
+          </div>
+        )}
       </div>
     </section>
   );

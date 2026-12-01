@@ -1,18 +1,18 @@
 # Et si… : état du projet
 
-Dernière mise à jour : 23 novembre 2026 (Europe/Zurich)
+Dernière mise à jour : 1er décembre 2026 (Europe/Zurich)
 Responsable : Ugo Pfenninger
 
 ## 1. État courant
 
 | Élément | Valeur |
 |---|---|
-| Version en ligne | 0.3.1, lue dans le pied de page du site le 23 novembre 2026 |
+| Version en ligne | 0.4.0, poussée le 1er décembre 2026 (vérification en ligne : voir plus bas) |
 | Adresse | https://et-si-bkmt.onrender.com |
-| Commit en production | `76fc107` sur `main` (v0.3.1 complète : `5eb6ab1` puis correctif `76fc107`) |
+| Commit en production | v0.4.0 sur `main` (hash : voir plus bas) ; v0.3.1 précédente : `89e6fbc` |
 | Dépôt | https://github.com/vj5psh4sh4-ai/et-si |
 | Hébergement | Render, site statique `srv-dbvmgl7lk1mc73e6fbdg`, déploiement automatique à chaque push sur `main` |
-| Build | `npm run build` (validation du référentiel, `tsc`, Vite) |
+| Build | `npm run build` (validation du référentiel, `tsc`, Vite). 100 tests vitest |
 | Persistance | localStorage du navigateur, clé `et_si_v01_notebook`, schéma 2. Aucun serveur, aucun compte, aucune IA |
 | Référentiel embarqué | version 0.1.0+0.1.0 du 22 novembre 2026, copié dans `src/mapping/` |
 
@@ -21,9 +21,11 @@ Ce fichier est tenu dans le dépôt (`state.md`) et recopié dans les fichiers d
 Les quatre états à distinguer :
 
 - Préparé localement : rien en attente.
-- Poussé sur GitHub : v0.3.1, commits `5eb6ab1` et `76fc107`.
-- En ligne : v0.3.1, vérifiée sur l'adresse Render (voir section 6).
+- Poussé sur GitHub : v0.4.0 (commit de version 0.4.0), après la v0.3.1 (`5eb6ab1`, `76fc107`, `89e6fbc`).
+- En ligne : v0.4.0, déploiement Render en cours.
 - Recetté sur matériel réel : rien. Aucun test sur tablette, téléphone ou imprimante physiques.
+
+Historique de la préparation v0.4 (1er décembre 2026) : WP0 et WP2 terminés (24 rôles validés par Ugo, bonus par Bachelor, option 1), WP1 et WP3 en grande partie faits dans `/home/user/workspace/et-si` (base `89e6fbc`) : accueil à une action, « Mon personnage » fusionné avec le point de départ (CO 9H, 10H, 11H), sentier de quatre missions (deux d'ouverture, deux choisies selon les réponses), mission en trois temps avec « Est-ce que tu aimerais faire ça pour de vrai ? » (Oui, Un peu, Pas pour moi), carnet dans la barre du haut, menu discret « Autres façons d'explorer ». Lien à emporter au format 2 (lit encore le format 1). Contrôles : `tsc` OK, 62 tests OK, build OK, parcours complet sans erreur à 375, 768 et 1280 px. Équité (20 736 parcours, sans cartes) : chaque Bachelor entre 20,5 et 41,9 % de présence au panneau, chaque école au moins 43,9 % (`et-si-v04/diagnostic-missions/3-equite-sentier-v04-resultats.txt`). WP4 fait le même jour : panneau à trois flèches (nom simple, pictogramme, nom officiel en petit, école), flèche « Et si… » d'une autre école quand les trois flèches ne couvrent qu'une ou deux écoles, une raison par flèche (« Parce que tu as aimé : [rôle] (mission N) »), carte de destination (ce que tu ferais, une question, phrase selon le point de départ et l'année, invitation vers la zone de l'école ou l'îlot central), deux actions (Emporter, Rejouer les missions ; Terminer en mode stand), panneau vide, carte A6 sans durée. Ancien panneau rangé dans le menu du bas (« Les chemins en détail »). Précisions soins infirmiers et ostéopathie sur la fiche (cinq ans au moins pour l'ostéopathie, à confirmer avec la HEdS-FR). Textes dans `src/data/destinations.ts`, relecture : `et-si-v04/et-si-v04-destinations-a-relire-2026-12-01.md`. 69 tests OK. Équité sur ce que voit le jeune : chaque Bachelor entre 20,1 et 40,0 % dans les trois flèches, chaque école au moins 57,0 % avec « Et si… » (flèche présente dans 86,9 % des panneaux). WP5 fait le même jour : huit profils de test (`src/domain/__tests__/journeyProfiles.ts`, 96 tests OK), démo « Alex » refaite sur le sentier v0.4 (Architecture, Ostéopathie, Travail social ; menu du bas « Voir une démo »). Rapport : `et-si-v04/et-si-v04-profils-de-test-2026-12-01.md`. Arbitrage ouvert : soins infirmiers et ostéopathie ensemble sur 26,5 % des panneaux ; piste B (les deux seulement si un rôle de chacune est aimé) ramène à 5,0 % mais pousse Travail social à 42,7 % et ISC à 40,3 %. Option B décidée par Ugo et appliquée (`mainArrows` dans `signpost.ts`) : soins infirmiers et ostéopathie ensemble 5,0 %, Travail social 42,6 % (au-dessus du repère de 40 %, accepté provisoirement), ISC 39,3 %, « Et si… » 77,1 %. WP6 fait le même jour : carnet v0.4 automatique (personnage, point de départ, quatre missions avec rôle et réponse, panneau à flèches avec raisons, sans temps de marche ; mention au stand « rien n'est enregistré »), tests de partage format 1 (lien réel v0.3.1) et format 2 (parcours v0.4), test qui fige les 13 clés à traduire. Liste : `et-si-v04/et-si-v04-textes-a-traduire-2026-12-01.md`. 100 tests OK. WP7 : recette Chromium à 375, 768 et 1024 px réussie (rapport `et-si-v04/et-si-v04-recette-2026-12-01.md`, captures `et-si-v04/recette-captures/`), version 0.4.0, README, FLOWS et state à jour, commit et push avec le go d'Ugo.
 
 ## 2. Méthode et décisions à préserver
 
@@ -145,6 +147,8 @@ Contrôles sur le site en ligne (https://et-si-bkmt.onrender.com) : version 0.3.
 
 Contrôlé plus tôt dans la session, non rejoué après les dernières corrections : flèche gauche pour revenir à la carte précédente, bouton « Arrêter ici » dès la neuvième carte.
 
+Défaut constaté le 23 novembre 2026, diagnostiqué sans correction (ticket C5) : dans le parcours express, les Soins infirmiers et l'Ostéopathie remontent trop facilement. Cause principale : la carte « Fabriquer quelque chose de concret avec tes mains » alimente seule l'intérêt « Travailler avec ses mains », qui pèse un tiers du profil des deux filières HEdS et ne figure dans aucune filière HEIA ou HEG. Avec Oui à cette carte, une filière HEdS est sur le panneau dans 79,5 % des combinaisons de réponses, contre 5,3 % avec Non. Reproduit sur le site en ligne : un seul Oui à cette carte et onze Peut-être donnent un panneau Soins infirmiers et Ostéopathie. Les 53 tests ne voient pas le défaut, faute de profil technique nuancé. Détail, mesures et pistes : `et-si-v03/et-si-v031-diagnostic-heds.md` dans les fichiers du projet.
+
 Non vérifié :
 
 - Safari sur iPad et sur iPhone, Chrome sur Android. Tous les contrôles ont été faits dans Chromium.
@@ -170,6 +174,7 @@ Non vérifié :
 |---|---|---|---|
 | C1 | Haute | Relecture par les écoles des 102 règles d'admission et des 82 débouchés au statut « à relire » | Statuts passés à « validated » dans le référentiel, puis `npm run sync:mapping` |
 | C2 | Haute | Validation des liens entre cartes et filières, et des pondérations (réponses 0, 1,5 et 3 ; poids des cartes 0,6 face aux missions) | Accord des écoles, essais avec des jeunes |
+| C5 | Haute | Soins infirmiers et Ostéopathie remontent trop facilement dans le parcours express : carte d'atelier comptée comme travail avec les mains (intérêt et condition), carte des langues comptée seule comme goût du contact, deux filières au profil identique, cartes 9 à 12 qui ne revérifient pas la santé | Choix d'Ugo parmi les pistes A à F du diagnostic, avis de la HEdS pour une carte de geste de soin. Après correction : rejouer les scripts de `et-si-v03/diagnostic-heds/` et ajouter des profils de test nuancés |
 | C3 | Moyenne | Relecture des traductions allemande et anglaise | Fichiers `de.ts` et `en.ts` relus |
 | C4 | Moyenne | Traduction des missions, des débouchés, des noms de CFC et des notes de filière | Aujourd'hui en français seulement, avec une mention |
 

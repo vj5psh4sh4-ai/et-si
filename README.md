@@ -1,6 +1,6 @@
 # Et si…
 
-Prototype d'exploration autour des quatre hautes écoles de la HES-SO Fribourg (HEIA-FR, HEG-FR, HEdS-FR, HETS-FR). Douze cartes, trois réponses possibles, et un panneau indicateur montre trois filières avec le chemin qui y mène depuis la situation du visiteur.
+Prototype d'exploration autour des quatre hautes écoles de la HES-SO Fribourg (HEIA-FR, HEG-FR, HEdS-FR, HETS-FR). Le visiteur crée son personnage, joue quatre missions concrètes, puis un panneau indicateur montre trois formations et une piste « Et si… », avec la raison de chacune. Public visé : 12 à 16 ans, cœur de cible 12 ans.
 
 Ce n'est ni un test d'orientation ni un outil d'admission. Aucune note, aucun pourcentage et aucun classement ne sont montrés au visiteur.
 
@@ -18,6 +18,19 @@ npm run preview    # aperçu du build
 ```
 
 `npm run build` lance d'abord `npm run validate`. Si le référentiel est incohérent, le build s'arrête.
+
+## v0.4.0 : ce qui change
+
+- Accueil à une seule action : « Créer mon personnage ». Les autres entrées passent dans le menu du bas « Autres façons d'explorer ».
+- Un seul écran pour le personnage et le point de départ. Pour le CO, sous-question 9H, 10H ou 11H, sans type de classe. L'option « en réflexion » est retirée.
+- Sentier de quatre missions tirées parmi six (24 rôles, quatre par mission). Les six filières de la HEIA-FR sont représentées, ainsi que la HEG-FR, la HEdS-FR (soins infirmiers et ostéopathie distingués) et la HETS-FR.
+- Chaque rôle est une activité concrète, suivie de la question « Est-ce que tu aimerais faire ça pour de vrai ? » : Oui, Un peu, Pas pour moi.
+- Panneau final : trois flèches et une flèche « Et si… » vers une autre école. Chaque flèche montre la formation et la raison, sans durée ni « années de marche ». Carte destination avec l'invitation à la zone de l'école au stand ou à l'îlot central.
+- Soins infirmiers et ostéopathie n'apparaissent ensemble que si un rôle de chaque a été aimé (piste B).
+- Carnet automatique : personnage, missions jouées et leurs réponses, panneau, questions à poser. Rien à remplir.
+- Carte A6 sans durées. Démo « Alex » reconstruite sur le parcours en missions.
+- Le panneau détaillé de la v0.3.1 (temps de marche, variantes, portes) reste accessible sous « Les chemins en détail ».
+- Contenus nouveaux en français seulement. Les écrans déjà traduits restent en allemand et en anglais, avec une mention sur les parties en français.
 
 ## v0.3.1 : ce qui change
 
@@ -62,7 +75,9 @@ Tant que l'adresse publique n'est pas fixée, ne pas imprimer de cartes A6 avec 
 
 ## Limites connues
 
-- Les associations entre cartes et filières ne sont pas validées par les écoles.
+- Les 24 rôles, les dix destinations et les associations entre rôles et formations ne sont pas validés par les écoles.
+- Équilibre du panneau sur 20 736 parcours simulés : Travail social 42,6 %, Soins infirmiers 21,3 %, Ostéopathie 19,2 %. Accepté pour le prototype, à revoir après les essais.
+- Les textes nouveaux de la v0.4 (missions, panneau, carnet) sont en français seulement ; treize clés d'interface restent à traduire.
 - Une partie des règles d'admission reste à relire. Le prototype ne vérifie aucune admission individuelle.
 - Les traductions allemande et anglaise sont à relire.
 - Sauvegarde uniquement dans le navigateur (localStorage), pas de compte ni de serveur.

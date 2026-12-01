@@ -1,5 +1,6 @@
 import { DISCOVERY_CARDS, IDEA_ANGLES, MISSIONS, OBJECTIVE_OPTIONS } from '../data/missions';
-import type { ActivityTag, Mission, PlayerProfile, SavedNotebook } from '../types';
+import { MISSIONS_V04 } from '../data/missions-v04';
+import type { ActivityFeedback, ActivityTag, FeedbackValue, Mission, PlayerProfile, SavedNotebook } from '../types';
 import { DEFAULT_PROFILE, freshNotebook } from '../domain/notebook';
 
 export function getInitialPreferredTags(profile: PlayerProfile): ActivityTag[] {
@@ -34,49 +35,37 @@ export function getOrderedMissions(profile: PlayerProfile): Mission[] {
 }
 
 /**
- * Carnet fictif d'« Alex », élève de 10H : douze cartes répondues et deux rôles essayés en mission.
- * Le panneau de la démo est calculé comme pour un vrai visiteur, à partir de ces réponses.
+ * Démo v0.4 (V4-48) : carnet fictif d'« Alex », élève de 10H, qui a joué les quatre missions du sentier.
+ * Profil mixte : le décor de la fête et l'écoute des jeunes, puis le soin du dos et l'entourage de Léa.
+ * Le panneau est calculé comme pour un vrai visiteur ; il montre trois écoles.
  */
+export const DEMO_JOURNEY: [missionId: string, roleId: string, feedback: FeedbackValue][] = [
+  ['evenement', 'evt-scene', 'oui'],
+  ['lieu', 'lieu-jeunes', 'oui'],
+  ['ecole', 'ecole-posture', 'oui'],
+  ['autonomie', 'auto-entourage', 'un_peu'],
+];
+
 export function createDemoNotebook(questions: string[] = [], nextAction = ''): SavedNotebook {
   const now = new Date().toISOString();
+  const feedbacks: ActivityFeedback[] = DEMO_JOURNEY.map(([missionId, roleId, feedback]) => {
+    const mission = MISSIONS_V04.find((m) => m.id === missionId)!;
+    const role = mission.scene.choices.find((c) => c.id === roleId)!;
+    return {
+      missionId,
+      missionTitle: mission.title,
+      choiceId: role.id,
+      activityLabel: role.activityLabel,
+      tags: role.tags,
+      trackId: role.trackId,
+      feedback,
+      consequenceShown: role.consequences.default,
+      timestamp: now,
+    };
+  });
   return {
-    ...freshNotebook(
-      {
-        ...DEFAULT_PROFILE,
-        nickname: 'Alex',
-        situation: 'co',
-        schoolYear: 10,
-        reflection: 'hesite',
-        entryMode: 'decouvre',
-        selectedDiscoveryCards: ['lieux', 'collectif'],
-      },
-      questions,
-    ),
-    answers: { q05: 2, q04: 2, q03: 1, q07: 2, q16: 0, q02: 2, q12: 1, q15: 1, q08: 1, q10: 0, q01: 2, q06: 1 },
-    feedbacks: [
-      {
-        missionId: 'lieu-se-retrouver',
-        missionTitle: 'Un lieu pour se retrouver',
-        choiceId: 'lieu-ecouter',
-        activityLabel: 'Écouter les futurs usagers',
-        tags: ['ecouter', 'accompagner'],
-        trackId: 'hets',
-        feedback: 'en_vrai',
-        consequenceShown: 'Tu as privilégié l’écoute des personnes qui utiliseront le lieu. Ton équipe comprend mieux leurs attentes.',
-        timestamp: now,
-      },
-      {
-        missionId: 'lieu-se-retrouver',
-        missionTitle: 'Un lieu pour se retrouver',
-        choiceId: 'lieu-espaces',
-        activityLabel: 'Imaginer les espaces',
-        tags: ['concevoir', 'construire'],
-        trackId: 'heia',
-        feedback: 'refaire',
-        consequenceShown: 'Ton classement met l’accent sur la polyvalence des usages.',
-        timestamp: now,
-      },
-    ],
+    ...freshNotebook({ ...DEFAULT_PROFILE, avatarId: 'boussole', nickname: 'Alex', situation: 'co', schoolYear: 10 }, questions),
+    feedbacks,
     nextAction,
   };
 }

@@ -1,3 +1,4 @@
+import { DESTINATIONS } from '../data/destinations';
 import React, { useMemo } from 'react';
 import { ArrowLeft, BookmarkCheck, BookmarkPlus, Check, ExternalLink, Info } from 'lucide-react';
 import type { AppApi, Screen } from '../appApi';
@@ -118,6 +119,11 @@ export const SheetScreen: React.FC<{ app: AppApi }> = ({ app }) => {
             </p>
           )}
         </div>
+      )}
+      {DESTINATIONS[id]?.sheetNote && (
+        <p className="callout dest-sheet-note" lang="fr">
+          <Info size={18} aria-hidden="true" /> <span>{DESTINATIONS[id].sheetNote}</span>
+        </p>
       )}
       {p.validationStatus === 'to_review' && <p className="trail-note trail-review">{t('note.toReview')}</p>}
 

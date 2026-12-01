@@ -5,7 +5,7 @@ import {
   EXPRESS_FIXED, EXPRESS_LENGTH, ITEM_IDS, MISSION_INTERESTS, QUALITY_ITEM_IDS,
   computePanel, coverageOf, buildProfile, expressSequence, rankAll, type Answers,
 } from '../profile';
-import { MISSIONS } from '../../data/missions';
+import { ALL_MISSIONS as MISSIONS } from '../journey';
 import type { ActivityFeedback, FeedbackValue } from '../../types';
 import { fullAnswers, playExpress } from './personas';
 
@@ -26,7 +26,7 @@ describe('référentiel', () => {
   it('relie chaque rôle de mission à des intérêts connus', () => {
     const known = new Set(PM.interests.map((i) => i.id));
     const choiceIds = MISSIONS.flatMap((m) => m.scene.choices.map((c) => c.id));
-    expect(Object.keys(MISSION_INTERESTS).sort()).toEqual([...choiceIds].sort());
+    expect(Object.keys(MISSION_INTERESTS).sort()).toEqual([...new Set(choiceIds)].sort());
     for (const weights of Object.values(MISSION_INTERESTS)) for (const id of Object.keys(weights)) expect(known.has(id)).toBe(true);
   });
   it('utilise des cartes fixes qui existent', () => {

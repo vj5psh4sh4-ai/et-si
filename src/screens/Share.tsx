@@ -4,16 +4,19 @@ import type { AppApi } from '../appApi';
 import { A6Card, useA6Print, type A6Content } from '../components/A6Card';
 import { QrCode } from '../components/QrCode';
 import { PUBLIC_URL } from '../domain/policy';
-import { compareRoutes, pickRoute, routesFor } from '../domain/routes';
+import { signpostOf } from '../domain/signpost';
+import { PROGRAMMES } from '../domain/data';
+import { DESTINATIONS, standInvitation } from '../data/destinations';
+import { nbsp, reasonText } from './MyPanel';
 import { encodeShare, shareUrl } from '../domain/share';
 import { useI18n } from '../i18n';
-import { cardShort } from '../i18n/labels';
-import { questionsFor, situationLabel } from '../ui/helpers';
+import { schoolCode } from '../i18n/labels';
+import { situationLabel } from '../ui/helpers';
 
 /** Emporter son panneau : code QR, lien, ou carte A6. Le lien contient les réponses, pas un identifiant. */
 export const ShareScreen: React.FC<{ app: AppApi }> = ({ app }) => {
   const { lang, t } = useI18n();
-  const { notebook, panel, situation, variant } = app;
+  const { notebook, panel, situation } = app;
   const nickname = notebook.profile.nickname.trim();
   const [includeName, setIncludeName] = useState(true);
   const [status, setStatus] = useState('');
@@ -25,34 +28,20 @@ export const ShareScreen: React.FC<{ app: AppApi }> = ({ app }) => {
   }, [notebook, lang, includeName]);
 
   const content = useMemo<A6Content | null>(() => {
-    if (panel.status !== 'ready') return null;
-    const blade = (programmeId: string, aside = false) => ({
-      programmeId,
-      route: pickRoute(routesFor(programmeId, situation, lang), variant),
-      aside,
-    });
-    const blades = panel.trio
-      .map((r) => blade(r.programmeId))
-      .sort((a, b) => (a.route && b.route ? compareRoutes(a.route, b.route) : a.route ? -1 : b.route ? 1 : 0));
-    if (panel.aside) blades.push(blade(panel.aside.programmeId, true));
-    const likes: string[] = [];
-    for (const r of panel.trio) {
-      for (const reason of r.reasons) {
-        if (reason.kind !== 'card') continue;
-        const label = cardShort(reason.id, lang);
-        if (!likes.includes(label)) likes.push(label);
-      }
-    }
-    const first = blades[0];
+    const sign = signpostOf(panel, notebook.feedbacks, app.journey.missionIds);
+    if (!sign.arrows.length) return null;
+    const blades = sign.arrows.map((a) => ({ programmeId: a.programmeId, aside: a.aside, simple: DESTINATIONS[a.programmeId].simple, reason: reasonText(a) }));
+    const first = sign.arrows[0].programmeId;
     return {
       name: includeName ? nickname : '',
       start: situationLabel(situation, lang, t),
       blades,
-      likes: likes.slice(0, 4),
-      questions: questionsFor(first.programmeId, first.route, lang, t, 3),
+      likes: [],
+      questions: sign.arrows.slice(0, 3).map((a) => nbsp(DESTINATIONS[a.programmeId].question)),
+      invite: standInvitation(schoolCode(PROGRAMMES[first].school, 'fr')),
       url,
     };
-  }, [panel, situation, lang, variant, includeName, nickname, t, url]);
+  }, [panel, notebook.feedbacks, app.journey.missionIds, situation, lang, includeName, nickname, t, url]);
 
   const copy = async () => {
     try {
@@ -79,8 +68,8 @@ export const ShareScreen: React.FC<{ app: AppApi }> = ({ app }) => {
         <div className="panel empty-panel">
           <p>{t('share.empty')}</p>
           <div className="action-row">
-            <button type="button" className="btn btn-primary" onClick={app.startExpress}>
-              {t('panel.empty.cards')}
+            <button type="button" className="btn btn-primary" onClick={() => app.go('hub')}>
+              {t('home.v4.resume')}
             </button>
             <button type="button" className="btn btn-ghost" onClick={() => a6.print('blank')}>
               <Printer size={18} aria-hidden="true" /> {t('share.print.blank')}

@@ -1,0 +1,390 @@
+// v0.4 : six missions de quatre rôles (structure A validée le 1er décembre 2026).
+// Missions 1 et 2 : ouverture, jouées par tout le monde. Missions 3 à 6 : deux sont proposées
+// selon les réponses aux missions d'ouverture (WP3).
+// Règles d'écriture : un seul geste par rôle, phrases de 12 mots au plus,
+// 60 mots au plus lus sur le rôle joué (intro, rôle, consigne, options, résultat).
+// Les anciens rôles de la v0.3.1 restent dans missions.ts pour « Essayer d'autres rôles ».
+import type { Choice, Mission } from '../types';
+
+export type MissionKind = 'ouverture' | 'approfondissement';
+
+export interface RoleV04 extends Choice {
+  /** Bachelor visé par le rôle (identifiant du référentiel). */
+  programmeId: string;
+  /** Intérêts du référentiel mis en jeu par le rôle (poids 0..1). */
+  interests: Record<string, number>;
+}
+
+export interface MissionV04 extends Omit<Mission, 'scene'> {
+  kind: MissionKind;
+  scene: Omit<Mission['scene'], 'choices'> & { choices: RoleV04[] };
+}
+
+const I = {
+  contacts: 'in_avoir_des_contacts_avec_d_autres_personn',
+  conseiller: 'in_conseiller',
+  informer: 'in_informer_et_sensibiliser',
+  construire: 'in_planifier_construire_dessin_technique',
+  creer: 'in_dessiner_decorer_creer',
+  organiser: 'in_planifier_organiser',
+  chiffres: 'in_travailler_avec_des_chiffres',
+  diriger: 'in_diriger_et_assumer_des_responsabilites',
+  soigner: 'in_aider_et_soigner_les_autres',
+  experimenter: 'in_experimenter_rechercher',
+  technique: 'in_realiser_des_taches_techniques',
+  mains: 'in_travailler_avec_ses_mains',
+  machines: 'in_travailler_avec_des_machines',
+  equipe: 'in_travailler_en_equipe',
+  ordinateur: 'in_travailler_a_l_ordinateur',
+  enfants: 'in_travailler_avec_des_enfants',
+  electricite: 'in_travailler_avec_de_l_electricite_et_de_l',
+  precision: 'in_travailler_avec_precision',
+  deplacer: 'in_se_deplacer_souvent',
+  physique: 'in_avoir_une_activite_physique',
+  metal: 'in_travailler_le_metal',
+  langues: 'in_utiliser_les_langues',
+  exterieur: 'in_travailler_a_l_exterieur',
+} as const;
+
+type Opt = [string, string, string] | string[];
+
+/** Fabrique un rôle à un seul geste. Le résultat « alt » s'affiche si l'option déclencheuse est choisie. */
+function role(r: {
+  id: string;
+  programmeId: string;
+  trackId: string;
+  label: string;
+  type: 'choisir' | 'ordonner';
+  prompt: string;
+  options: Opt;
+  targetCount?: number;
+  result: string;
+  alt: string;
+  altOption: number;
+  interests: Record<string, number>;
+}): RoleV04 {
+  const options = r.options.map((label, i) => ({ id: `o${i + 1}`, label }));
+  return {
+    id: r.id,
+    label: r.label,
+    description: '',
+    activityLabel: r.label,
+    tags: [],
+    trackId: r.trackId,
+    programmeId: r.programmeId,
+    interests: r.interests,
+    microActivity: {
+      type: r.type === 'ordonner' ? 'rank_priorities' : 'select_constraints',
+      prompt: r.prompt,
+      options,
+      targetCount: r.type === 'ordonner' ? undefined : (r.targetCount ?? 1),
+    },
+    consequences: { default: r.result, alt: r.alt, altTriggerOptionId: `o${r.altOption}` },
+  };
+}
+
+export const MISSIONS_V04: MissionV04[] = [
+  {
+    id: 'evenement',
+    kind: 'ouverture',
+    title: 'La fête du quartier',
+    intro: 'Ton quartier organise une grande fête samedi. Tout reste à préparer.',
+    illustrationId: 'evenement',
+    tags: [],
+    scene: {
+      id: 'evenement-s1',
+      prompt: 'Choisis ton rôle',
+      choices: [
+        role({
+          id: 'evt-lumiere', programmeId: 'ba_heia_ge', trackId: 'heia',
+          label: 'Brancher la lumière et le son',
+          type: 'choisir', prompt: 'Où places-tu les projecteurs ?',
+          options: ['Devant la scène', 'Sur les côtés', 'En hauteur'],
+          result: 'La scène s’allume. Tu ajoutes une lampe dans un coin sombre.',
+          alt: 'Vu d’en haut, tout est éclairé. Personne n’est ébloui.', altOption: 3,
+          interests: { [I.electricite]: 1, [I.technique]: 1, [I.diriger]: 0.5 },
+        }),
+        role({
+          id: 'evt-scene', programmeId: 'ba_heia_archi', trackId: 'heia',
+          label: 'Dessiner la scène et le décor',
+          type: 'choisir', prompt: 'Quelle forme donnes-tu à la scène ?',
+          options: ['Ronde, au milieu', 'Carrée, contre un mur', 'En arc de cercle'],
+          result: 'Tout le monde voit bien, même depuis le fond.',
+          alt: 'Le public entoure la scène. La fête devient plus proche.', altOption: 1,
+          interests: { [I.creer]: 1, [I.construire]: 1, [I.ordinateur]: 0.5 },
+        }),
+        role({
+          id: 'evt-coord', programmeId: 'ba_heg_ee', trackId: 'heg',
+          label: 'Organiser le programme et la buvette',
+          type: 'choisir', prompt: 'Qu’est-ce qui commence la fête ?',
+          options: ['Le concert', 'Les jeux pour enfants', 'Le repas'],
+          result: 'Pas d’attente à la buvette. Tout commence à l’heure.',
+          alt: 'Les familles arrivent tôt. La buvette vend deux fois plus.', altOption: 2,
+          interests: { [I.organiser]: 1, [I.diriger]: 1, [I.chiffres]: 0.5 },
+        }),
+        role({
+          id: 'evt-liens', programmeId: 'ba_hets_ts', trackId: 'hets',
+          label: 'Faire se rencontrer les générations',
+          type: 'choisir', prompt: 'Qui places-tu à la même table ?',
+          options: ['Une grand-mère et un enfant', 'Deux voisins fâchés', 'Une famille arrivée cette année'],
+          result: 'Les gens discutent. Personne ne reste seul dans son coin.',
+          alt: 'La grand-mère apprend un jeu de cartes à l’enfant.', altOption: 1,
+          interests: { [I.contacts]: 1, [I.enfants]: 0.5, [I.informer]: 0.5, [I.equipe]: 0.5 },
+        }),
+      ],
+    },
+  },
+  {
+    id: 'lieu',
+    kind: 'ouverture',
+    title: 'Un lieu pour les jeunes',
+    intro: 'Une vieille salle du quartier est vide. Les jeunes veulent en faire leur lieu.',
+    illustrationId: 'lieu',
+    tags: [],
+    scene: {
+      id: 'lieu-s1',
+      prompt: 'Choisis ton rôle',
+      choices: [
+        role({
+          id: 'lieu-solide', programmeId: 'ba_heia_gc', trackId: 'heia',
+          label: 'Rendre le bâtiment sûr et accessible',
+          type: 'choisir', prompt: 'Où construis-tu la rampe d’accès ?',
+          options: ['Devant l’entrée', 'Sur le côté', 'Par la cour'],
+          result: 'Une personne en fauteuil roulant entre seule. Le bâtiment est sûr.',
+          alt: 'La rampe est plus longue, mais moins raide. C’est plus facile.', altOption: 2,
+          interests: { [I.construire]: 1, [I.precision]: 1, [I.technique]: 0.5, [I.chiffres]: 0.5, [I.deplacer]: 0.5 },
+        }),
+        role({
+          id: 'lieu-appli', programmeId: 'ba_heia_isc', trackId: 'heia',
+          label: 'Créer l’appli pour réserver la salle',
+          type: 'choisir', prompt: 'Quel bouton mets-tu en premier ?',
+          options: ['Voir les heures libres', 'Réserver', 'Inviter des amis'],
+          result: 'On réserve la salle en deux touches.',
+          alt: 'L’appli fait venir du monde. Tu ajoutes un calendrier.', altOption: 3,
+          interests: { [I.ordinateur]: 1, [I.organiser]: 0.5 },
+        }),
+        role({
+          id: 'lieu-soins', programmeId: 'ba_heds_si', trackId: 'heds',
+          label: 'Préparer le coin calme et les premiers soins',
+          type: 'choisir', targetCount: 3, prompt: 'Choisis trois choses pour la trousse.',
+          options: ['Des pansements', 'Du désinfectant', 'Une poche de froid', 'Des gants', 'Une couverture'],
+          result: 'Un jeune se coupe. Tu le soignes et tu préviens ses parents.',
+          alt: 'Une jeune se tord la cheville. Le froid calme la douleur.', altOption: 3,
+          interests: { [I.soigner]: 1, [I.contacts]: 1, [I.mains]: 0.5, [I.equipe]: 0.5 },
+        }),
+        role({
+          id: 'lieu-jeunes', programmeId: 'ba_hets_ts', trackId: 'hets',
+          label: 'Écouter les jeunes du quartier',
+          type: 'choisir', prompt: 'Quelle question poses-tu d’abord ?',
+          options: ['Qu’est-ce qui te manque ici ?', 'Quand aimerais-tu venir ?', 'Avec qui viendrais-tu ?'],
+          result: 'Les jeunes disent ce qui leur manque vraiment.',
+          alt: 'Tu découvres qu’ils veulent un lieu ouvert le mercredi.', altOption: 2,
+          interests: { [I.contacts]: 1, [I.conseiller]: 1, [I.informer]: 0.5, [I.equipe]: 0.5 },
+        }),
+      ],
+    },
+  },
+  {
+    id: 'ecole',
+    kind: 'approfondissement',
+    title: 'Un coin repas dans ton école',
+    intro: 'Ton école veut ouvrir un coin repas pour midi.',
+    illustrationId: 'campus',
+    tags: [],
+    scene: {
+      id: 'ecole-s1',
+      prompt: 'Choisis ton rôle',
+      choices: [
+        role({
+          id: 'ecole-espace', programmeId: 'ba_heia_archi', trackId: 'heia',
+          label: 'Aménager l’espace',
+          type: 'choisir', prompt: 'Où places-tu le coin calme ?',
+          options: ['Près des fenêtres', 'Au fond, loin du bruit', 'Au milieu'],
+          result: 'On circule bien, même quand tout le monde arrive.',
+          alt: 'Le coin calme baigne dans la lumière. On aime s’y poser.', altOption: 1,
+          interests: { [I.creer]: 1, [I.construire]: 1, [I.ordinateur]: 0.5 },
+        }),
+        role({
+          id: 'campus-modele', programmeId: 'ba_heg_ee', trackId: 'heg',
+          label: 'Faire tourner le service sans perdre d’argent',
+          type: 'choisir', prompt: 'À quel prix vends-tu un sandwich ?',
+          options: ['3 francs', '5 francs', '7 francs'],
+          result: 'Le service paie ses frais et reste bon marché.',
+          alt: 'Tout le monde achète, mais l’argent manque en fin de mois.', altOption: 1,
+          interests: { [I.chiffres]: 1, [I.organiser]: 1, [I.diriger]: 0.5 },
+        }),
+        role({
+          id: 'ecole-posture', programmeId: 'ba_heds_osteo', trackId: 'heds',
+          label: 'Soulager le dos des élèves avec tes mains',
+          type: 'choisir', prompt: 'Un élève a mal au dos. Où cherches-tu ?',
+          options: ['Le bas du dos', 'Les épaules', 'Le bassin'],
+          result: 'Avec tes mains, tu détends la zone. Sans machine ni médicament.',
+          alt: 'Le bassin était bloqué. Tu le libères, et le dos se détend.', altOption: 3,
+          interests: { [I.soigner]: 1, [I.mains]: 1, [I.physique]: 0.5 },
+        }),
+        role({
+          id: 'campus-inclusion', programmeId: 'ba_hets_ts', trackId: 'hets',
+          label: 'Rendre le service utile pour tout le monde',
+          type: 'choisir', prompt: 'Qui vient rarement ? Choisis un élève.',
+          options: ['Un nouvel élève', 'Une élève timide', 'Un élève sans argent'],
+          result: 'Tu trouves une idée pour qu’il se sente le bienvenu.',
+          alt: 'L’élève timide ose enfin venir avec une amie.', altOption: 2,
+          interests: { [I.contacts]: 1, [I.informer]: 1, [I.conseiller]: 0.5 },
+        }),
+      ],
+    },
+  },
+  {
+    id: 'autonomie',
+    kind: 'approfondissement',
+    title: 'Léa rentre à la maison',
+    intro: 'Après un accident, Léa rentre chez elle. Elle veut se débrouiller seule.',
+    illustrationId: 'autonomie',
+    tags: [],
+    scene: {
+      id: 'autonomie-s1',
+      prompt: 'Choisis ton rôle',
+      choices: [
+        role({
+          id: 'auto-technique', programmeId: 'ba_heia_gm', trackId: 'heia',
+          label: 'Adapter un objet de la maison',
+          type: 'choisir', prompt: 'Quelle poignée Léa tient-elle le mieux ?',
+          options: ['Une boule ronde', 'Une longue barre', 'Un petit bouton'],
+          result: 'Tu fabriques un prototype. Léa le teste et tu l’améliores.',
+          alt: 'Léa ouvre sa porte seule, d’une seule main.', altOption: 2,
+          interests: { [I.machines]: 1, [I.technique]: 1, [I.construire]: 1, [I.experimenter]: 0.5 },
+        }),
+        role({
+          id: 'auto-pansement', programmeId: 'ba_heds_si', trackId: 'heds',
+          label: 'Soigner Léa à la maison',
+          type: 'ordonner', prompt: 'Remets les gestes dans l’ordre.',
+          options: ['Se laver les mains', 'Changer le pansement', 'Noter pour l’équipe soignante'],
+          result: 'Tu suis le plan prévu avec le médecin. La plaie guérit bien.',
+          alt: 'Tu suis le plan prévu avec le médecin. La plaie guérit bien.', altOption: 1,
+          interests: { [I.soigner]: 1, [I.contacts]: 1, [I.mains]: 0.5 },
+        }),
+        role({
+          id: 'auto-equilibre', programmeId: 'ba_heds_osteo', trackId: 'heds',
+          label: 'Rendre son équilibre au corps de Léa',
+          type: 'choisir', prompt: 'Léa a mal au genou. Où cherches-tu la cause ?',
+          options: ['Au genou', 'À la hanche', 'Au pied'],
+          result: 'Tu observes tout son corps. Avec tes mains, tu travailles la zone.',
+          alt: 'La cause était à la hanche. Léa marche à nouveau sans boiter.', altOption: 2,
+          interests: { [I.soigner]: 1, [I.mains]: 1, [I.physique]: 0.5 },
+        }),
+        role({
+          id: 'auto-entourage', programmeId: 'ba_hets_ts', trackId: 'hets',
+          label: 'Soutenir la famille et les proches',
+          type: 'choisir', prompt: 'Qui appelles-tu en premier ?',
+          options: ['Son frère', 'Sa voisine', 'Son club de sport'],
+          result: 'Les proches savent maintenant comment aider Léa.',
+          alt: 'La voisine passe chaque matin. Léa se sent moins seule.', altOption: 2,
+          interests: { [I.conseiller]: 1, [I.contacts]: 1, [I.equipe]: 0.5 },
+        }),
+      ],
+    },
+  },
+  {
+    id: 'skatepark',
+    kind: 'approfondissement',
+    title: 'Le skatepark à refaire',
+    intro: 'Le skatepark de ta ville est abîmé. La commune veut le refaire.',
+    illustrationId: 'skatepark',
+    tags: [],
+    scene: {
+      id: 'skatepark-s1',
+      prompt: 'Choisis ton rôle',
+      choices: [
+        role({
+          id: 'skate-rampe', programmeId: 'ba_heia_gc', trackId: 'heia',
+          label: 'Vérifier que la rampe tient',
+          type: 'choisir', prompt: 'Où mets-tu les piliers sous la rampe ?',
+          options: ['Aux deux bouts', 'Au milieu', 'Tous les deux mètres'],
+          result: 'Tu calcules le poids. Tu ajoutes un pilier au milieu.',
+          alt: 'La rampe ne bouge plus, même avec dix skateurs.', altOption: 3,
+          interests: { [I.construire]: 1, [I.precision]: 1, [I.chiffres]: 1, [I.technique]: 0.5, [I.deplacer]: 0.5 },
+        }),
+        role({
+          id: 'skate-pieces', programmeId: 'ba_heia_gm', trackId: 'heia',
+          label: 'Fabriquer les pièces des modules',
+          type: 'ordonner', prompt: 'Dans quel ordre assembles-tu le module ?',
+          options: ['Le cadre en métal', 'Les vis', 'La plaque de glisse'],
+          result: 'Le module est solide. On peut le démonter l’hiver.',
+          alt: 'Le module est solide. On peut le démonter l’hiver.', altOption: 1,
+          interests: { [I.machines]: 1, [I.technique]: 1, [I.experimenter]: 0.5, [I.metal]: 0.5, [I.construire]: 0.5 },
+        }),
+        role({
+          id: 'skate-sol', programmeId: 'ba_heia_chimie', trackId: 'heia',
+          label: 'Choisir un sol qui ne glisse pas',
+          type: 'choisir', prompt: 'Quel sol testes-tu sous la pluie ?',
+          options: ['Du béton lisse', 'Une résine avec du sable', 'Du bois verni'],
+          result: 'Ça glisse encore. Tu mesures et tu testes un autre mélange.',
+          alt: 'Le nouveau sol accroche, même mouillé.', altOption: 2,
+          interests: { [I.experimenter]: 1, [I.precision]: 1, [I.technique]: 0.5, [I.chiffres]: 0.5 },
+        }),
+        role({
+          id: 'skate-argent', programmeId: 'ba_heg_ee', trackId: 'heg',
+          label: 'Trouver l’argent des travaux',
+          type: 'choisir', targetCount: 2, prompt: 'Choisis deux sponsors à contacter.',
+          options: ['Le magasin de sport', 'La boulangerie', 'La banque', 'Le club de hockey'],
+          result: 'Les travaux sont payés. Le skatepark ouvre en été.',
+          alt: 'Le magasin de sport offre aussi des casques.', altOption: 1,
+          interests: { [I.chiffres]: 1, [I.diriger]: 1, [I.organiser]: 0.5, [I.langues]: 0.3 },
+        }),
+      ],
+    },
+  },
+  {
+    id: 'energie',
+    kind: 'approfondissement',
+    title: 'Une école qui économise l’énergie',
+    intro: 'Ton école paie trop d’électricité. Elle cherche des idées pour économiser.',
+    illustrationId: 'energie',
+    tags: [],
+    scene: {
+      id: 'energie-s1',
+      prompt: 'Choisis ton rôle',
+      choices: [
+        role({
+          id: 'nrj-solaire', programmeId: 'ba_heia_ge', trackId: 'heia',
+          label: 'Installer des panneaux solaires',
+          type: 'choisir', prompt: 'De quel côté du toit les poses-tu ?',
+          options: ['Au nord', 'Au sud', 'À l’est'],
+          result: 'Les panneaux produisent un peu, surtout le matin.',
+          alt: 'Plein soleil à midi. L’école produit son électricité.', altOption: 2,
+          interests: { [I.electricite]: 1, [I.technique]: 1, [I.diriger]: 0.5 },
+        }),
+        role({
+          id: 'nrj-air', programmeId: 'ba_heia_chimie', trackId: 'heia',
+          label: 'Analyser l’air et l’eau de l’école',
+          type: 'choisir', prompt: 'Où fais-tu ta première mesure ?',
+          options: ['Dans une classe pleine', 'À la cantine', 'Au robinet'],
+          result: 'Tes mesures sont bonnes. Tu les compares chaque semaine.',
+          alt: 'L’air manque en classe. On ouvre au bon moment et on chauffe moins.', altOption: 1,
+          interests: { [I.experimenter]: 1, [I.precision]: 1, [I.chiffres]: 0.5, [I.technique]: 0.5 },
+        }),
+        role({
+          id: 'nrj-capteurs', programmeId: 'ba_heia_isc', trackId: 'heia',
+          label: 'Créer des capteurs connectés',
+          type: 'choisir', prompt: 'Que doit faire ton capteur ?',
+          options: ['Éteindre la lumière des salles vides', 'Baisser le chauffage la nuit', 'Afficher la consommation'],
+          result: 'Ton programme marche. L’école consomme moins.',
+          alt: 'Les lumières s’éteignent seules dans les salles vides.', altOption: 1,
+          interests: { [I.ordinateur]: 1, [I.organiser]: 0.5 },
+        }),
+        role({
+          id: 'nrj-economies', programmeId: 'ba_heg_ee', trackId: 'heg',
+          label: 'Calculer ce que l’école économise',
+          type: 'choisir', prompt: 'Quelle facture compares-tu ?',
+          options: ['Celle de l’hiver', 'Celle de l’été', 'Celle de toute l’année'],
+          result: 'Tu montres les chiffres à la direction. Elle dit oui.',
+          alt: 'L’argent économisé paie une sortie de classe.', altOption: 3,
+          interests: { [I.chiffres]: 1, [I.organiser]: 1, [I.diriger]: 0.5 },
+        }),
+      ],
+    },
+  },
+];
+
+export const ROLES_V04: RoleV04[] = MISSIONS_V04.flatMap((m) => m.scene.choices);
+export const OPENING_MISSION_IDS = MISSIONS_V04.filter((m) => m.kind === 'ouverture').map((m) => m.id);

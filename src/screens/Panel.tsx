@@ -3,7 +3,7 @@ import { ArrowRight, BookmarkCheck, BookmarkPlus, Check, DoorOpen, Layers, Map, 
 import type { AppApi } from '../appApi';
 import { ConfirmButton } from '../components/Chrome';
 import { Blade, RouteTrail, SchoolChip, VariantChips, schoolVars } from '../components/Signpost';
-import { MISSIONS } from '../data/missions';
+import { ALL_MISSIONS } from '../domain/journey';
 import { isSchoolStart, entryYears } from '../domain/situation';
 import { remainingItems, remainingQualityItems, type Ranked } from '../domain/profile';
 import { compareRoutes, pickRoute, routesFor, type ProgrammeRoutes, type Route, type VariantChoice } from '../domain/routes';
@@ -19,10 +19,11 @@ interface BladeData {
 }
 
 const ACTIVITY_LABELS: Record<string, string> = Object.fromEntries(
-  MISSIONS.flatMap((m) => m.scene.choices.map((c) => [c.id, c.activityLabel])),
+  ALL_MISSIONS.flatMap((m) => m.scene.choices.map((c) => [c.id, c.activityLabel])),
 );
 
-export const PanelScreen: React.FC<{ app: AppApi }> = ({ app }) => {
+/** Les chemins en détail (ancien panneau v0.3.1), rangé dans le menu du bas. */
+export const PathsScreen: React.FC<{ app: AppApi }> = ({ app }) => {
   const { lang, t } = useI18n();
   const { panel, situation, variant, notebook } = app;
   const detailRef = useRef<HTMLDivElement>(null);
@@ -334,7 +335,7 @@ export const PanelScreen: React.FC<{ app: AppApi }> = ({ app }) => {
 };
 
 /** Chiffres de travail, visibles seulement avec ?animateur=1. Jamais affichés aux visiteurs. */
-const StaffTable: React.FC<{ app: AppApi }> = ({ app }) => {
+export const StaffTable: React.FC<{ app: AppApi }> = ({ app }) => {
   const { lang, t } = useI18n();
   const shown = new Set(app.panel.trio.map((r) => r.programmeId));
   const asideId = app.panel.aside?.programmeId;

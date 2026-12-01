@@ -19,14 +19,18 @@ export const TAG_LABELS: Record<ActivityTag, string> = {
   coordonner: 'Coordonner',
 };
 
-export const FEEDBACK_OPTIONS: { id: FeedbackValue; label: string; hint: string }[] = [
-  { id: 'refaire', label: 'La refaire', hint: 'Ça m’a plu, j’en reprendrais.' },
-  { id: 'en_vrai', label: 'La découvrir en vrai', hint: 'J’aimerais voir ce que ça donne pour de vrai.' },
-  { id: 'autre_chose', label: 'Essayer autre chose', hint: 'Pas pour moi en ce moment.' },
-  { id: 'ne_sais_pas', label: 'Je ne sais pas encore', hint: 'Trop tôt pour le dire.' },
+/** v0.4 : la question « Est-ce que tu aimerais faire ça pour de vrai ? » et ses trois réponses. */
+export const FEEDBACK_QUESTION = 'Est-ce que tu aimerais faire ça pour de vrai ?';
+export const FEEDBACK_OPTIONS: { id: FeedbackValue; label: string }[] = [
+  { id: 'oui', label: 'Oui' },
+  { id: 'un_peu', label: 'Un peu' },
+  { id: 'pas_pour_moi', label: 'Pas pour moi' },
 ];
 
 export const FEEDBACK_SHORT: Record<FeedbackValue, string> = {
+  oui: 'Oui',
+  un_peu: 'Un peu',
+  pas_pour_moi: 'Pas pour moi',
   refaire: 'À refaire',
   en_vrai: 'À découvrir en vrai',
   autre_chose: 'Autre chose pour l’instant',

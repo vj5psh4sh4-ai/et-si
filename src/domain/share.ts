@@ -1,18 +1,26 @@
 // Lien à emporter : le code QR contient les réponses, pas un identifiant. Rien ne passe par un serveur.
-// Format : #p=<base64url> ; suite de bits décrite ci-dessous, version 1.
+// Format : #p=<base64url> ; suite de bits décrite ci-dessous.
+// Version 1 (v0.3.1) : retours rangés par position des 13 rôles. Version 2 (v0.4) : liste de couples
+// mission et rôle, par leur position dans ROLE_REGISTRY (ajout en fin de liste seulement).
 import type { ActivityFeedback, CardChoice, FeedbackValue, SavedNotebook, SituationId } from '../types';
 import type { Lang } from '../i18n/lang';
-import { MISSIONS } from '../data/missions';
+import { ROLE_REGISTRY, findMission, findRole } from './journey';
+
+const findMissionTitle = (id: string): string => findMission(id)?.title ?? '';
 import { BACHELOR_IDS } from './data';
 import { DEFAULT_PROFILE, freshNotebook } from './notebook';
-import { ITEM_IDS, MISSION_ACTIVITY_IDS, QUALITY_ITEM_IDS } from './profile';
+import { ITEM_IDS, LEGACY_ACTIVITY_IDS, QUALITY_ITEM_IDS } from './profile';
 import { ALL_VARIANTS } from './routes';
 
-const VERSION = 1;
+const VERSION = 2;
+const LEGACY_MISSION_OF: Record<string, string> = Object.fromEntries(
+  ROLE_REGISTRY.filter(([, c]) => LEGACY_ACTIVITY_IDS.includes(c)).map(([m, c]) => [c, m]),
+);
 const SITUATIONS: SituationId[] = ['non_precise', 'co', 'apprentissage', 'college', 'ecg', 'autre'];
 const LANG_CODES: Lang[] = ['fr', 'de', 'en'];
 const CLASS_TYPES = [null, 'eb', 'g', 'pg'] as const;
-const FEEDBACKS: (FeedbackValue | null)[] = [null, 'refaire', 'en_vrai', 'autre_chose', 'ne_sais_pas'];
+const FEEDBACKS: (FeedbackValue | null)[] = [null, 'refaire', 'en_vrai', 'autre_chose', 'ne_sais_pas', 'oui', 'un_peu', 'pas_pour_moi'];
+const MAX_FEEDBACKS = 63;
 const VARIANTS = ['auto', ...ALL_VARIANTS];
 const MAX_NAME_BYTES = 31;
 
@@ -80,10 +88,20 @@ export function encodeShare(nb: SavedNotebook, lang: Lang, includeName = true): 
   for (const id of ITEM_IDS) w.write(nb.answers[id] === undefined ? 0 : nb.answers[id] + 1, 2);
   w.write(QUALITY_ITEM_IDS.length, 6);
   for (const id of QUALITY_ITEM_IDS) w.write(nb.qualityAnswers[id] === undefined ? 0 : nb.qualityAnswers[id] + 1, 2);
-  w.write(MISSION_ACTIVITY_IDS.length, 5);
-  for (const id of MISSION_ACTIVITY_IDS) {
-    const f = [...nb.feedbacks].reverse().find((x) => x.choiceId === id);
-    w.write(f ? Math.max(0, FEEDBACKS.indexOf(f.feedback)) : 0, 3);
+  // Dernier retour par couple mission et rôle, dans l'ordre où ils ont été donnés.
+  const last = new Map<number, FeedbackValue>();
+  for (const f of nb.feedbacks) {
+    const idx = ROLE_REGISTRY.findIndex(([m, c]) => m === f.missionId && c === f.choiceId);
+    const code = FEEDBACKS.indexOf(f.feedback);
+    if (idx < 0 || code <= 0) continue;
+    last.delete(idx);
+    last.set(idx, f.feedback);
+  }
+  const entries = [...last.entries()].slice(-MAX_FEEDBACKS);
+  w.write(entries.length, 6);
+  for (const [idx, fb] of entries) {
+    w.write(idx, 7);
+    w.write(FEEDBACKS.indexOf(fb), 3);
   }
   w.write(BACHELOR_IDS.length, 5);
   for (const id of BACHELOR_IDS) w.write(nb.savedProgrammeIds.includes(id) ? 1 : 0, 1);
@@ -93,13 +111,12 @@ export function encodeShare(nb: SavedNotebook, lang: Lang, includeName = true): 
   return toBase64Url(w.finish());
 }
 
-function feedbackEntry(choiceId: string, feedback: FeedbackValue): ActivityFeedback | null {
-  for (const m of MISSIONS) {
-    const c = m.scene.choices.find((x) => x.id === choiceId);
-    if (!c) continue;
+function feedbackEntry(missionId: string, choiceId: string, feedback: FeedbackValue): ActivityFeedback | null {
+  const c = findRole(missionId, choiceId);
+  if (c) {
     return {
-      missionId: m.id,
-      missionTitle: m.title,
+      missionId,
+      missionTitle: findMissionTitle(missionId),
       choiceId,
       activityLabel: c.activityLabel,
       tags: c.tags,
@@ -116,7 +133,8 @@ function feedbackEntry(choiceId: string, feedback: FeedbackValue): ActivityFeedb
 export function decodeShare(code: string): SharePayload | null {
   try {
     const r = new BitReader(fromBase64Url(code.trim()));
-    if (r.read(4) !== VERSION) return null;
+    const version = r.read(4);
+    if (version !== 1 && version !== VERSION) return null;
     const situation = SITUATIONS[r.read(3)] ?? 'non_precise';
     const year = r.read(2);
     const classType = CLASS_TYPES[r.read(2)] ?? null;
@@ -135,11 +153,22 @@ export function decodeShare(code: string): SharePayload | null {
       if (v && QUALITY_ITEM_IDS[i]) qualityAnswers[QUALITY_ITEM_IDS[i]] = (v - 1) as CardChoice;
     }
     const feedbacks: ActivityFeedback[] = [];
-    const nMissions = r.read(5);
-    for (let i = 0; i < nMissions; i++) {
-      const fb = FEEDBACKS[r.read(3)];
-      const entry = fb && MISSION_ACTIVITY_IDS[i] ? feedbackEntry(MISSION_ACTIVITY_IDS[i], fb) : null;
-      if (entry) feedbacks.push(entry);
+    if (version === 1) {
+      const nMissions = r.read(5);
+      for (let i = 0; i < nMissions; i++) {
+        const fb = FEEDBACKS[r.read(3)];
+        const id = LEGACY_ACTIVITY_IDS[i];
+        const entry = fb && id ? feedbackEntry(LEGACY_MISSION_OF[id], id, fb) : null;
+        if (entry) feedbacks.push(entry);
+      }
+    } else {
+      const n = r.read(6);
+      for (let i = 0; i < n; i++) {
+        const pair = ROLE_REGISTRY[r.read(7)];
+        const fb = FEEDBACKS[r.read(3)];
+        const entry = pair && fb ? feedbackEntry(pair[0], pair[1], fb) : null;
+        if (entry) feedbacks.push(entry);
+      }
     }
     const savedProgrammeIds: string[] = [];
     const nProg = r.read(5);

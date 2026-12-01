@@ -3,6 +3,7 @@ import type { UserProfile } from './mapping/engine/types';
 import type { PanelResult } from './domain/profile';
 import type { Situation, SchoolYear } from './domain/situation';
 import type { VariantChoice, VariantId } from './domain/routes';
+import type { JourneyState } from './domain/journey';
 
 export type Screen =
   | 'home'
@@ -19,9 +20,13 @@ export type Screen =
   | 'hub'
   | 'mission'
   | 'notebook'
+  | 'roles'
+  | 'paths'
   | 'about';
 
-export type MissionStep = 'role' | 'activity' | 'debrief' | 'fork';
+export type MissionStep = 'role' | 'activity' | 'debrief';
+/** « journey » : mission du sentier ; « free » : Essayer d'autres rôles. */
+export type MissionMode = 'journey' | 'free';
 export type CardsMode = 'express' | 'more' | 'forces';
 export type SheetOrigin = 'panel' | 'doors' | 'cfc' | 'notebook';
 
@@ -75,18 +80,24 @@ export interface AppApi {
   setCfcKey: (key: string | null) => void;
 
   // missions
+  /** Sentier v0.4 : missions prévues, terminées et suivante. */
+  journey: JourneyState;
+  missionMode: MissionMode;
+  /** Ouvre le sentier (après « Mon personnage »). */
+  startJourney: () => void;
+  /** Efface les réponses aux missions, garde le personnage, revient au sentier. */
+  replayJourney: () => void;
   orderedMissions: Mission[];
   currentMission: Mission;
   missionStep: MissionStep;
   activeChoice: Choice | null;
   consequenceText: string | null;
   feedbackGiven: FeedbackValue | null;
-  openMission: (missionId: string) => void;
+  openMission: (missionId: string, mode?: MissionMode) => void;
   pickRole: (choice: Choice) => void;
   backToRoles: () => void;
   completeActivity: (selectedIds: string[]) => void;
   giveFeedback: (v: FeedbackValue) => void;
-  toFork: () => void;
   nextMission: () => void;
   openMissions: () => void;
 

@@ -2,48 +2,48 @@ import React, { useMemo, useState } from 'react';
 import { ArrowRight, Copy, Pencil, Printer, Signpost, Trash2, X } from 'lucide-react';
 import type { AppApi } from '../appApi';
 import { AvatarIcon } from '../components/Avatars';
-import { ConfirmButton } from '../components/Chrome';
-import { SchoolChip, WalkTime, schoolVars } from '../components/Signpost';
+import { ConfirmButton, FrenchOnlyNote } from '../components/Chrome';
+import { SchoolChip, schoolVars } from '../components/Signpost';
+import { DESTINATIONS, NOTEBOOK_TEXT as N, PANEL_TEXT } from '../data/destinations';
 import { FEEDBACK_SHORT } from '../data/ui';
 import { cfcByKey } from '../domain/cfc';
 import { PROGRAMMES } from '../domain/data';
+import { JOURNEY_LENGTH, findMission, lastFeedback } from '../domain/journey';
 import { ITEM_IDS } from '../domain/profile';
-import { compareRoutes, pickRoute, routesFor, type Route } from '../domain/routes';
+import { signpostOf } from '../domain/signpost';
 import { colon, translate, useI18n, type Key } from '../i18n';
 import { LANGS } from '../i18n/lang';
 import { cardShort, programmeName, schoolCode } from '../i18n/labels';
-import { situationLabel, walkTime } from '../ui/helpers';
+import { situationLabel } from '../ui/helpers';
+import { PROGRAMME_ICONS, nbsp, reasonText } from './MyPanel';
 
 const NEXT_KEYS: Key[] = ['nb.next.1', 'nb.next.2', 'nb.next.3', 'nb.next.4'];
 
-interface Line {
-  programmeId: string;
-  route: Route | null;
-  aside: boolean;
-}
-
-/** Carnet : il garde des réponses et des choix. Le panneau est recalculé à chaque ouverture. */
+/**
+ * Carnet v0.4 (V4-31) : il se remplit seul pendant le parcours. Personnage, point de départ,
+ * les quatre missions avec le rôle joué et la réponse, puis le panneau (recalculé à chaque ouverture).
+ * En mode stand, rien n'est enregistré : le carnet rappelle ce que « Emporter » permet de garder.
+ */
 export const NotebookScreen: React.FC<{ app: AppApi }> = ({ app }) => {
   const { lang, t } = useI18n();
-  const { notebook, panel, situation, variant } = app;
+  const { notebook, panel, situation, journey } = app;
   const { profile, feedbacks, questionsToCheck, nextAction } = notebook;
   const [newQuestion, setNewQuestion] = useState('');
   const [copyStatus, setCopyStatus] = useState('');
 
-  const lines = useMemo<Line[]>(() => {
-    const line = (programmeId: string, aside = false): Line => ({
-      programmeId,
-      route: pickRoute(routesFor(programmeId, situation, lang), variant),
-      aside,
-    });
-    const trio = panel.trio
-      .map((r) => line(r.programmeId))
-      .sort((a, b) => (a.route && b.route ? compareRoutes(a.route, b.route) : a.route ? -1 : b.route ? 1 : 0));
-    return panel.aside ? [...trio, line(panel.aside.programmeId, true)] : trio;
-  }, [panel, situation, lang, variant]);
+  const sign = useMemo(() => signpostOf(panel, feedbacks, journey.missionIds), [panel, feedbacks, journey.missionIds]);
+
+  // Les quatre étapes du sentier : missions connues, puis « À découvrir » tant que l'ouverture n'est pas finie.
+  const steps = Array.from({ length: JOURNEY_LENGTH }, (_, i) => {
+    const id = journey.missionIds[i] ?? null;
+    const mission = id ? findMission(id) : undefined;
+    const fb = id ? lastFeedback(feedbacks, id) : undefined;
+    return { no: i + 1, id, mission, fb };
+  });
+  const shownKeys = new Set(steps.filter((s) => s.fb).map((s) => `${s.fb!.missionId}-${s.fb!.choiceId}`));
+  const others = feedbacks.filter((f) => !shownKeys.has(`${f.missionId}-${f.choiceId}`));
 
   const likedCards = ITEM_IDS.filter((id) => notebook.answers[id] === 2);
-  const likedMissions = feedbacks.filter((f) => f.feedback === 'refaire' || f.feedback === 'en_vrai');
   const answered = Object.keys(notebook.answers).length;
   const saved = notebook.savedProgrammeIds.filter((id) => PROGRAMMES[id]);
   const savedCfc = notebook.savedCfc.map((k) => cfcByKey(k)).filter((e) => !!e);
@@ -53,19 +53,25 @@ export const NotebookScreen: React.FC<{ app: AppApi }> = ({ app }) => {
   const nextIndex = NEXT_KEYS.findIndex((k) => LANGS.some((l) => plain(translate(l, k)) === plain(nextAction)));
   const nextLabel = nextIndex >= 0 ? t(NEXT_KEYS[nextIndex]) : nextAction || t('nb.next.none');
 
-  const time = (r: Route | null) => (r ? `${walkTime(r, lang, t)}${r.yearsMax > 0 ? ` ${t('panel.walk')}` : ''}` : t('panel.walk.none'));
-  const label = (id: string) => `${programmeName(id, lang)} (${schoolCode(PROGRAMMES[id].school, lang)})`;
+  const official = (id: string) => `${programmeName(id, lang)}, ${schoolCode(PROGRAMMES[id].school, lang)}`;
 
   const buildSummary = () => {
     const block = (title: string, items: string[]) => (items.length ? ['', `${title}${colon(lang).trimEnd()}`, ...items.map((i) => `- ${i}`)] : []);
+    const missionLines = steps
+      .filter((s) => s.mission)
+      .map((s) => `${N.missionNo(s.no)}, ${s.mission!.title}${colon('fr')}${s.fb ? `${s.fb.activityLabel} (${FEEDBACK_SHORT[s.fb.feedback]})` : N.toPlay}`);
+    const panelLines = sign.arrows.map((a) => {
+      const reason = reasonText(a);
+      return `${a.aside ? `${PANEL_TEXT.asideKicker} ` : ''}${DESTINATIONS[a.programmeId].simple} (${official(a.programmeId)})${reason ? `. ${reason}` : ''}`;
+    });
     return [
       t('nb.summary.title'),
       `${t('nb.summary.name')}${colon(lang)}${profile.nickname.trim() || t('nb.summary.anonymous')}`,
       `${t('nb.summary.start')}${colon(lang)}${situationLabel(situation, lang, t)}`,
-      ...block(t('nb.panel.title'), lines.map((l) => `${l.aside ? `${t('panel.aside.kicker')} ` : ''}${label(l.programmeId)}, ${time(l.route)}`)),
-      ...block(t('nb.saved.title'), saved.map(label)),
+      ...block(N.missions, missionLines),
+      ...block(t('nb.panel.title'), panelLines),
+      ...block(t('nb.saved.title'), saved.map(official)),
       ...block(t('nb.cfc.title'), savedCfc.map((e) => e.label)),
-      ...block(t('nb.liked.title'), [...likedCards.map((id) => cardShort(id, lang)), ...likedMissions.map((f) => f.activityLabel)]),
       ...block(t('nb.questions.title'), questionsToCheck),
       '',
       `${t('nb.next.title')}${colon(lang)}${nextLabel}`,
@@ -97,6 +103,7 @@ export const NotebookScreen: React.FC<{ app: AppApi }> = ({ app }) => {
 
   return (
     <section className="page notebook">
+      <FrenchOnlyNote k="note.frenchOnly.missions" />
       <header className="nb-head" style={{ ['--player' as string]: profile.color }}>
         <AvatarIcon avatarId={profile.avatarId} color={profile.color} size={72} />
         <div className="nb-head-text">
@@ -104,51 +111,97 @@ export const NotebookScreen: React.FC<{ app: AppApi }> = ({ app }) => {
           <h1 className="page-title">{profile.nickname || t('nb.title.default')}</h1>
           <p className="nb-meta">
             <span>{situationLabel(situation, lang, t)}</span>
-            <span>{t('nb.answers.count', { n: answered, total: ITEM_IDS.length })}</span>
+            {answered > 0 && <span>{t('nb.answers.count', { n: answered, total: ITEM_IDS.length })}</span>}
           </p>
         </div>
-        <button type="button" className="btn btn-ghost btn-small no-print" onClick={() => app.openSituation('notebook')}>
-          <Pencil size={16} aria-hidden="true" /> {t('nb.edit')}
-        </button>
+        {!app.isDemo && (
+          <button type="button" className="btn btn-ghost btn-small no-print" onClick={() => app.go('character')} lang="fr">
+            <Pencil size={16} aria-hidden="true" /> {N.edit}
+          </button>
+        )}
       </header>
 
-      {profile.ideaText && (
-        <div className="idea-callout" lang="fr">
-          <span className="idea-label">Mon idée (texte saisi)</span>
-          <p>« {profile.ideaText} »</p>
-        </div>
-      )}
+      <p className={`nb-auto${app.isStand ? ' nb-stand' : ''}`} lang="fr">
+        {app.isStand ? N.stand : N.auto}
+      </p>
 
       <div className="nb-grid">
         <div className="nb-col">
+          <section className="nb-section" lang="fr">
+            <h2>
+              {N.missions} <span className="count">{journey.done}/{JOURNEY_LENGTH}</span>
+            </h2>
+            <ol className="nb-list nb-missions">
+              {steps.map((s) => (
+                <li key={s.no} className={s.fb ? 'done' : ''}>
+                  <span className="nb-mno" aria-hidden="true">{s.no}</span>
+                  <div>
+                    <span className="muted small">
+                      {N.missionNo(s.no)} · {s.mission ? s.mission.title : N.toDiscover}
+                    </span>
+                    <strong>{s.fb ? s.fb.activityLabel : s.mission ? N.toPlay : N.toDiscover}</strong>
+                  </div>
+                  {s.fb && <span className={`fb-pill fb-${s.fb.feedback}`}>{FEEDBACK_SHORT[s.fb.feedback]}</span>}
+                </li>
+              ))}
+            </ol>
+            {journey.nextId && !app.isDemo && (
+              <button type="button" className="btn btn-primary btn-small no-print" onClick={() => app.go('hub')}>
+                {N.continue} <ArrowRight size={16} aria-hidden="true" />
+              </button>
+            )}
+            {others.length > 0 && (
+              <>
+                <span className="h-mini">{N.others}</span>
+                <ul className="nb-list">
+                  {others.map((fb) => (
+                    <li key={`${fb.missionId}-${fb.choiceId}`}>
+                      <div>
+                        <strong>{fb.activityLabel}</strong>
+                        <span className="muted small">{fb.missionTitle}</span>
+                      </div>
+                      <span className={`fb-pill fb-${fb.feedback}`}>{FEEDBACK_SHORT[fb.feedback]}</span>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </section>
+
           <section className="nb-section">
             <h2>{t('nb.panel.title')}</h2>
-            {lines.length === 0 ? (
-              <>
-                <p className="muted">{t('nb.panel.empty')}</p>
-                {app.cardsEnabled && (
-                  <button type="button" className="btn btn-primary btn-small no-print" onClick={app.startExpress}>
-                    {t('panel.empty.cards')}
-                  </button>
-                )}
-              </>
+            {sign.arrows.length === 0 ? (
+              <p className="muted" lang="fr">
+                {journey.done > 0 ? PANEL_TEXT.empty : N.panelEmpty}
+              </p>
             ) : (
               <>
                 <ul className="nb-list nb-blades">
-                  {lines.map((l) => (
-                    <li key={l.programmeId} className="nb-track" style={schoolVars(l.programmeId)}>
-                      <button type="button" className="nb-open" onClick={() => app.openSheet(l.programmeId, 'notebook')}>
-                        <span className="nb-open-text">
-                          <strong>{programmeName(l.programmeId, lang)}</strong>
-                          <span className="muted small">
-                            {l.aside ? `${t('panel.aside.kicker')} ${t('panel.aside.note')} · ` : ''}
-                            {schoolCode(PROGRAMMES[l.programmeId].school, lang)}
+                  {sign.arrows.map((a) => {
+                    const Icon = PROGRAMME_ICONS[a.programmeId];
+                    const reason = reasonText(a);
+                    return (
+                      <li key={a.programmeId} className="nb-track" style={schoolVars(a.programmeId)}>
+                        <button type="button" className="nb-open" onClick={() => app.openSheet(a.programmeId, 'notebook')}>
+                          <Icon size={22} aria-hidden="true" className="nb-picto" />
+                          <span className="nb-open-text">
+                            {a.aside && (
+                              <span className="h-mini" lang="fr">
+                                {PANEL_TEXT.asideKicker} {PANEL_TEXT.asideNote.toLowerCase()}
+                              </span>
+                            )}
+                            <strong lang="fr">{DESTINATIONS[a.programmeId].simple}</strong>
+                            <span className="muted small">{official(a.programmeId)}</span>
+                            {reason && (
+                              <span className="small nb-reason" lang="fr">
+                                {nbsp(reason)}
+                              </span>
+                            )}
                           </span>
-                        </span>
-                        <WalkTime route={l.route} />
-                      </button>
-                    </li>
-                  ))}
+                        </button>
+                      </li>
+                    );
+                  })}
                 </ul>
                 <p className="small muted">{t('nb.panel.recomputed')}</p>
                 <button type="button" className="btn btn-secondary btn-small no-print" onClick={() => app.go('panel')}>
@@ -158,13 +211,11 @@ export const NotebookScreen: React.FC<{ app: AppApi }> = ({ app }) => {
             )}
           </section>
 
-          <section className="nb-section">
-            <h2>
-              {t('nb.saved.title')} <span className="count">{saved.length}</span>
-            </h2>
-            {saved.length === 0 ? (
-              <p className="muted">{t('nb.saved.empty')}</p>
-            ) : (
+          {saved.length > 0 && (
+            <section className="nb-section">
+              <h2>
+                {t('nb.saved.title')} <span className="count">{saved.length}</span>
+              </h2>
               <ul className="nb-list">
                 {saved.map((id) => (
                   <li key={id} className="nb-track" style={schoolVars(id)}>
@@ -185,8 +236,8 @@ export const NotebookScreen: React.FC<{ app: AppApi }> = ({ app }) => {
                   </li>
                 ))}
               </ul>
-            )}
-          </section>
+            </section>
+          )}
 
           {savedCfc.length > 0 && (
             <section className="nb-section">
@@ -220,50 +271,12 @@ export const NotebookScreen: React.FC<{ app: AppApi }> = ({ app }) => {
         </div>
 
         <div className="nb-col">
-          <section className="nb-section">
-            <h2>{t('nb.liked.title')}</h2>
-            {likedCards.length === 0 && likedMissions.length === 0 ? (
-              <p className="muted">{t('nb.liked.empty')}</p>
-            ) : (
-              <>
-                {likedCards.length > 0 && (
-                  <>
-                    <span className="h-mini">{t('nb.liked.cards')}</span>
-                    <ul className="like-chips">
-                      {likedCards.map((id) => (
-                        <li key={id}>{cardShort(id, lang)}</li>
-                      ))}
-                    </ul>
-                  </>
-                )}
-                {likedMissions.length > 0 && (
-                  <>
-                    <span className="h-mini">{t('nb.liked.missions')}</span>
-                    <ul className="like-chips" lang="fr">
-                      {likedMissions.map((f) => (
-                        <li key={`${f.missionId}-${f.choiceId}`}>{f.activityLabel}</li>
-                      ))}
-                    </ul>
-                  </>
-                )}
-              </>
-            )}
-          </section>
-
-          {feedbacks.length > 0 && (
+          {likedCards.length > 0 && (
             <section className="nb-section">
-              <h2>
-                {t('nb.tried.title')} <span className="count">{feedbacks.length}</span>
-              </h2>
-              <ul className="nb-list" lang="fr">
-                {feedbacks.map((fb) => (
-                  <li key={`${fb.missionId}-${fb.choiceId}`}>
-                    <div>
-                      <strong>{fb.activityLabel}</strong>
-                      <span className="muted small">{fb.missionTitle}</span>
-                    </div>
-                    <span className={`fb-pill fb-${fb.feedback}`}>{FEEDBACK_SHORT[fb.feedback]}</span>
-                  </li>
+              <h2 lang="fr">{N.cards}</h2>
+              <ul className="like-chips">
+                {likedCards.map((id) => (
+                  <li key={id}>{cardShort(id, lang)}</li>
                 ))}
               </ul>
             </section>
@@ -322,19 +335,19 @@ export const NotebookScreen: React.FC<{ app: AppApi }> = ({ app }) => {
 
       <div className="nb-actions no-print">
         <div className="action-row">
-          <button type="button" className="btn btn-primary" onClick={copy}>
-            <Copy size={18} aria-hidden="true" /> {t('nb.copy')}
-          </button>
-          <button type="button" className="btn btn-secondary" onClick={() => window.print()}>
-            <Printer size={18} aria-hidden="true" /> {t('nb.print')}
-          </button>
           {panel.status === 'ready' && (
-            <button type="button" className="btn btn-ghost" onClick={() => app.go('share')}>
+            <button type="button" className="btn btn-primary" onClick={() => app.go('share')}>
               {t('panel.take')}
             </button>
           )}
+          <button type="button" className="btn btn-secondary" onClick={copy}>
+            <Copy size={18} aria-hidden="true" /> {t('nb.copy')}
+          </button>
+          <button type="button" className="btn btn-ghost" onClick={() => window.print()}>
+            <Printer size={18} aria-hidden="true" /> {t('nb.print')}
+          </button>
         </div>
-        {!app.isDemo && (
+        {!app.isDemo && !app.isStand && (
           <div className="action-row">
             <ConfirmButton label={t('nb.restart')} warning={t('nb.restart.warning')} confirmLabel={t('nb.restart.confirm')} onConfirm={app.restartExploration} />
             <ConfirmButton

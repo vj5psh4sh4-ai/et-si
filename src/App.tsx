@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { MISSIONS } from './data/missions';
+import { MISSIONS_V04 } from './data/missions-v04';
 import { createDemoNotebook, getOrderedMissions } from './engine/recommendation';
 import type { ActivityFeedback, CardChoice, Choice, FeedbackValue, PlayerProfile, SavedNotebook } from './types';
-import type { AppApi, CardsMode, MissionStep, Screen, SheetOrigin } from './appApi';
+import type { AppApi, CardsMode, MissionMode, MissionStep, Screen, SheetOrigin } from './appApi';
+import { findMission, journeyState } from './domain/journey';
 import { BACHELOR_IDS, PM } from './domain/data';
 import { LANG_KEY, STORAGE_KEY, freshNotebook, hasExploration, migrateNotebook } from './domain/notebook';
 import { STAND_IDLE_SECONDS, STAND_WARNING_SECONDS, isVisible } from './domain/policy';
@@ -11,21 +12,22 @@ import { variantsFor, type VariantChoice } from './domain/routes';
 import { decodeShare, readShareHash } from './domain/share';
 import type { Situation, SchoolYear } from './domain/situation';
 import { I18nProvider, detectLang, translate, type Lang } from './i18n';
-import { Header, BottomNav, DemoBanner, SharedBanner, StandIdleDialog } from './components/Chrome';
+import { Header, ExploreMenu, DemoBanner, SharedBanner, StandIdleDialog } from './components/Chrome';
 import { HomeScreen } from './screens/Home';
 import { SituationScreen } from './screens/Situation';
 import { CardsScreen } from './screens/Cards';
-import { PanelScreen } from './screens/Panel';
+import { PathsScreen } from './screens/Panel';
+import { MyPanelScreen } from './screens/MyPanel';
 import { DoorsScreen } from './screens/Doors';
 import { SheetScreen } from './screens/Sheet';
 import { CfcScreen } from './screens/Cfc';
 import { ShareScreen } from './screens/Share';
 import { CharacterScreen, StartScreen, EntryScreen } from './screens/Onboarding';
-import { MissionHub, MissionPlay } from './screens/Missions';
+import { MissionPlay, MissionTrail, RolesExplorer } from './screens/Missions';
 import { NotebookScreen } from './screens/Notebook';
 import { AboutScreen } from './screens/About';
 
-const APP_VERSION = '0.3.1';
+const APP_VERSION = '0.4.0';
 
 const QUERY = new URLSearchParams(window.location.search);
 const IS_STAND = QUERY.get('stand') === '1';
@@ -129,8 +131,9 @@ export default function App() {
   const [sheetFrom, setSheetFrom] = useState<SheetOrigin>('doors');
   const [cfcKey, setCfcKey] = useState<string | null>(null);
   const situationReturn = useRef<Screen>('cards');
-  const [currentMissionId, setCurrentMissionId] = useState<string>(MISSIONS[0].id);
+  const [currentMissionId, setCurrentMissionId] = useState<string>(MISSIONS_V04[0].id);
   const [missionStep, setMissionStep] = useState<MissionStep>('role');
+  const [missionMode, setMissionMode] = useState<MissionMode>('journey');
   const [activeChoice, setActiveChoice] = useState<Choice | null>(null);
   const [consequenceText, setConsequenceText] = useState<string | null>(null);
   const [feedbackGiven, setFeedbackGiven] = useState<FeedbackValue | null>(null);
@@ -282,10 +285,8 @@ export default function App() {
 
   // --- Missions
   const orderedMissions = useMemo(() => getOrderedMissions(notebook.profile), [notebook.profile]);
-  const currentMission = useMemo(
-    () => MISSIONS.find((m) => m.id === currentMissionId) ?? orderedMissions[0],
-    [currentMissionId, orderedMissions],
-  );
+  const journey = useMemo(() => journeyState(notebook.feedbacks), [notebook.feedbacks]);
+  const currentMission = useMemo(() => findMission(currentMissionId) ?? MISSIONS_V04[0], [currentMissionId]);
 
   const resetMission = (missionId: string) => {
     setCurrentMissionId(missionId);
@@ -295,9 +296,21 @@ export default function App() {
     setMissionStep('role');
   };
 
-  const openMission = (missionId: string) => {
+  const openMission = (missionId: string, mode: MissionMode = 'journey') => {
     resetMission(missionId);
+    setMissionMode(mode);
     go('mission');
+  };
+
+  const startJourney = () => {
+    dirty.current = true;
+    go('hub');
+  };
+
+  const replayJourney = () => {
+    updateNotebook((nb) => ({ ...nb, feedbacks: [] }));
+    resetMission(MISSIONS_V04[0].id);
+    go('hub');
   };
 
   const pickRole = (choice: Choice) => {
@@ -350,10 +363,9 @@ export default function App() {
     openMission(next.id);
   };
 
-  /** Entrée dans les missions : par le personnage la première fois, sinon directement la carte des missions. */
+  /** Entrée dans les missions : par le personnage tant que le point de départ manque, sinon le sentier. */
   const openMissions = () => {
-    const started = notebook.feedbacks.length > 0 || notebook.profile.nickname.trim() !== '' || notebook.profile.entryMode !== null;
-    go(started || isDemo ? 'hub' : 'character');
+    go(notebook.profile.situation !== 'non_precise' || isDemo ? 'hub' : 'character');
   };
 
   // --- Session
@@ -367,7 +379,7 @@ export default function App() {
     setIsDemo(false);
     dirty.current = false;
     setNotebook(readStored(lang) ?? freshNotebook(undefined, defaultQuestions(lang)));
-    resetMission(MISSIONS[0].id);
+    resetMission(MISSIONS_V04[0].id);
     go('home');
   };
 
@@ -393,7 +405,7 @@ export default function App() {
     setLangState(initial.lang);
     setCfcKey(null);
     setNotebook(freshNotebook(undefined, defaultQuestions(initial.lang)));
-    setCurrentMissionId(MISSIONS[0].id);
+    setCurrentMissionId(MISSIONS_V04[0].id);
     setActiveChoice(null);
     setConsequenceText(null);
     setFeedbackGiven(null);
@@ -432,7 +444,7 @@ export default function App() {
         defaultQuestions(lang),
       ),
     }));
-    resetMission(MISSIONS[0].id);
+    resetMission(MISSIONS_V04[0].id);
     go('home');
   };
 
@@ -448,7 +460,7 @@ export default function App() {
     setHasSavedData(false);
     setStoredHasExploration(false);
     setNotebook(freshNotebook(undefined, defaultQuestions(lang)));
-    resetMission(MISSIONS[0].id);
+    resetMission(MISSIONS_V04[0].id);
     go('home');
   };
 
@@ -461,8 +473,8 @@ export default function App() {
 
   const surpriseMission = () => {
     updateProfile({ selectedDiscoveryCards: [] });
-    const random = MISSIONS[Math.floor(Math.random() * MISSIONS.length)];
-    openMission(random.id);
+    const random = MISSIONS_V04[Math.floor(Math.random() * MISSIONS_V04.length)];
+    openMission(random.id, 'free');
   };
 
   const api: AppApi = {
@@ -500,6 +512,10 @@ export default function App() {
     addQuestions,
     cfcKey,
     setCfcKey,
+    journey,
+    missionMode,
+    startJourney,
+    replayJourney,
     orderedMissions,
     currentMission,
     missionStep,
@@ -511,7 +527,6 @@ export default function App() {
     backToRoles,
     completeActivity,
     giveFeedback,
-    toFork: () => setMissionStep('fork'),
     nextMission,
     openMissions,
     startDemo,
@@ -549,7 +564,8 @@ export default function App() {
           {screen === 'home' && <HomeScreen app={api} />}
           {screen === 'situation' && <SituationScreen app={api} />}
           {screen === 'cards' && <CardsScreen key={`${cardsMode}-${cardsRun}`} app={api} />}
-          {screen === 'panel' && <PanelScreen app={api} />}
+          {screen === 'panel' && <MyPanelScreen app={api} />}
+          {screen === 'paths' && <PathsScreen app={api} />}
           {screen === 'doors' && <DoorsScreen app={api} />}
           {screen === 'sheet' && <SheetScreen key={sheetId} app={api} />}
           {screen === 'cfc' && <CfcScreen app={api} />}
@@ -557,11 +573,13 @@ export default function App() {
           {screen === 'character' && <CharacterScreen app={api} />}
           {screen === 'start' && <StartScreen app={api} />}
           {screen === 'entry' && <EntryScreen app={api} />}
-          {screen === 'hub' && <MissionHub app={api} />}
+          {screen === 'hub' && <MissionTrail app={api} />}
+          {screen === 'roles' && <RolesExplorer app={api} />}
           {screen === 'mission' && <MissionPlay app={api} />}
           {screen === 'notebook' && <NotebookScreen app={api} />}
           {screen === 'about' && <AboutScreen app={api} version={APP_VERSION} />}
         </main>
+        {!attract && <ExploreMenu app={api} />}
         {!attract && (
           <footer className="site-footer no-print">
             <p>
@@ -572,7 +590,6 @@ export default function App() {
             </p>
           </footer>
         )}
-        <BottomNav app={api} />
         {idleLeft !== null && <StandIdleDialog seconds={idleLeft} />}
       </div>
     </I18nProvider>

@@ -4,7 +4,8 @@ import { mergeProfiles, profileFromAnswers, rankProgrammes } from '../mapping/en
 import type { UserProfile } from '../mapping/engine/types';
 import type { ActivityFeedback } from '../types';
 import { BACHELOR_IDS, M, PM, PROGRAMMES } from './data';
-import { CARDS_WEIGHT, CHOICE_VALUES, FEEDBACK_VALUES, MIN_COVERAGE } from './policy';
+import { CARDS_WEIGHT, CHOICE_VALUES, FEEDBACK_VALUES, MIN_COVERAGE, POSITIVE_FEEDBACKS, ROLE_BONUS } from './policy';
+import { ROLES_V04 } from '../data/missions-v04';
 
 /** Réponse à une carte : 0 = non, 1 = peut-être, 2 = oui. */
 export type CardChoice = 0 | 1 | 2;
@@ -40,7 +41,7 @@ const I = {
  * Intérêts mis en jeu par chaque rôle de mission. Proposition de travail (statut « à relire ») :
  * elle remplace le pont par étiquettes de la v0.2 par un lien direct avec les 37 intérêts du référentiel.
  */
-export const MISSION_INTERESTS: Record<string, Record<string, number>> = {
+const LEGACY_MISSION_INTERESTS: Record<string, Record<string, number>> = {
   'lieu-ecouter': { [I.contacts]: 1, [I.conseiller]: 0.5, [I.informer]: 0.5 },
   'lieu-espaces': { [I.construire]: 1, [I.creer]: 1 },
   'lieu-organiser': { [I.organiser]: 1, [I.chiffres]: 0.5, [I.diriger]: 0.5 },
@@ -55,7 +56,32 @@ export const MISSION_INTERESTS: Record<string, Record<string, number>> = {
   'evt-sante': { [I.soigner]: 1, [I.informer]: 0.5 },
   'evt-liens': { [I.contacts]: 1, [I.equipe]: 0.5, [I.informer]: 0.5, [I.enfants]: 0.3 },
 };
+/** Rôles de la v0.3.1 (13), dans l'ordre du format de lien 1. */
+export const LEGACY_ACTIVITY_IDS: string[] = Object.keys(LEGACY_MISSION_INTERESTS);
+
+/** Intérêts de chaque rôle : ceux de la v0.4 priment sur la v0.3.1 quand un rôle a été repris. */
+export const MISSION_INTERESTS: Record<string, Record<string, number>> = {
+  ...LEGACY_MISSION_INTERESTS,
+  ...Object.fromEntries(ROLES_V04.map((r) => [r.id, r.interests])),
+};
 export const MISSION_ACTIVITY_IDS: string[] = Object.keys(MISSION_INTERESTS);
+
+/** Bachelor visé par chaque rôle de la v0.4 (rôles repris de la v0.3.1 compris). */
+export const ROLE_TARGETS: Record<string, string> = Object.fromEntries(ROLES_V04.map((r) => [r.id, r.programmeId]));
+
+/** Bonus direct de chaque Bachelor, selon les rôles qui le visent et la réponse donnée (dernière réponse par rôle). */
+export function roleBonus(feedbacks: ActivityFeedback[]): Record<string, number> {
+  const last = new Map<string, ActivityFeedback>();
+  for (const f of feedbacks) last.set(`${f.missionId}/${f.choiceId}`, f);
+  const out: Record<string, number> = {};
+  for (const f of last.values()) {
+    const target = ROLE_TARGETS[f.choiceId];
+    const value = FEEDBACK_VALUES[f.feedback];
+    if (!target || !value) continue;
+    out[target] = (out[target] ?? 0) + (value / 3) * ROLE_BONUS;
+  }
+  return out;
+}
 
 const toEngine = (a: Record<string, CardChoice>): Record<string, number> =>
   Object.fromEntries(Object.entries(a).map(([k, v]) => [k, CHOICE_VALUES[v]]));
@@ -131,10 +157,11 @@ export function reasonsFor(programmeId: string, { answers, feedbacks = [] }: Pro
   }
   const seen = new Set<string>();
   for (const f of feedbacks) {
-    if (f.feedback !== 'refaire' && f.feedback !== 'en_vrai') continue;
+    if (!POSITIVE_FEEDBACKS.includes(f.feedback)) continue;
     if (seen.has(f.choiceId)) continue;
     seen.add(f.choiceId);
-    const weight = link(MISSION_INTERESTS[f.choiceId] ?? {});
+    // Un rôle qui vise ce Bachelor est toujours une raison, la plus forte.
+    const weight = ROLE_TARGETS[f.choiceId] === programmeId ? 2 : link(MISSION_INTERESTS[f.choiceId] ?? {});
     if (weight >= REASON_MIN) out.push({ kind: 'mission', id: f.choiceId, weight });
   }
   return out.sort((a, b) => b.weight - a.weight);
@@ -164,7 +191,8 @@ export const TRIO_MAX = 5;
 
 export function rankAll(input: ProfileInput): Ranked[] {
   const user = buildProfile(input);
-  const scores = new Map(rankProgrammes(PM, M, user, { limit: 99 }).map((r) => [r.programmeId, r.score]));
+  const bonus = roleBonus(input.feedbacks ?? []);
+  const scores = new Map(rankProgrammes(PM, M, user, { limit: 99 }).map((r) => [r.programmeId, r.score + (bonus[r.programmeId] ?? 0)]));
   return BACHELOR_IDS.map((programmeId) => {
     const coverage = coverageOf(programmeId, user);
     const reasons = reasonsFor(programmeId, input);

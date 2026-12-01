@@ -53,26 +53,35 @@ const SITUATION_CHOICE_LABEL: Record<SituationId, string> = {
   non_precise: 'Je préfère explorer sans préciser',
 };
 
-/* ---------- 1. Personnage ---------- */
+/* ---------- Mon personnage (v0.4 : personnage et point de départ sur un seul écran) ---------- */
+
+const START_CHOICES: { id: SituationId; label: string; help: string }[] = [
+  { id: 'co', label: 'Au CO', help: 'L’école après la primaire' },
+  { id: 'apprentissage', label: 'En apprentissage', help: 'J’apprends un métier en entreprise' },
+  { id: 'college', label: 'Au collège', help: 'Le gymnase, après le CO' },
+  { id: 'ecg', label: 'À l’ECG', help: 'L’école de culture générale' },
+  { id: 'autre', label: 'Autre chose', help: 'Parent, adulte ou autre école' },
+];
+const START_LABEL: Partial<Record<SituationId, string>> = Object.fromEntries(START_CHOICES.map((c) => [c.id, c.label]));
+const YEARS = [9, 10, 11] as const;
 
 export const CharacterScreen: React.FC<{ app: AppApi }> = ({ app }) => {
   const p = app.notebook.profile;
+  const chosen = p.situation !== 'non_precise';
+  const sub = chosen ? [START_LABEL[p.situation], p.situation === 'co' && p.schoolYear ? `${p.schoolYear}H` : null].filter(Boolean).join(', ') : 'Prêt·e à partir';
   return (
-    <section className="page onb" lang="fr">
+    <section className="page onb onb-v4" lang="fr">
       <FrenchOnlyNote k="note.frenchOnly.missions" />
-      <OnboardingStepper step={1} />
       <div className="onb-grid">
         <aside className="traveller-card" style={{ ['--player' as string]: p.color }}>
           <span className="traveller-kicker">Carte de voyage</span>
-          <AvatarIcon avatarId={p.avatarId} color={p.color} size={112} />
-          <strong className="traveller-name">{p.nickname || 'Sans pseudonyme'}</strong>
-          <span className="traveller-sub">Prêt·e à explorer</span>
-          <p className="traveller-note">Ton apparence ne modifie jamais les pistes proposées.</p>
+          <AvatarIcon avatarId={p.avatarId} color={p.color} size={96} />
+          <strong className="traveller-name">{p.nickname || 'Sans pseudo'}</strong>
+          <span className="traveller-sub">{sub}</span>
         </aside>
 
         <div className="onb-main">
-          <h1 className="page-title">Qui part en exploration ?</h1>
-          <p className="page-lead">Choisis un emblème et une couleur pour ton personnage. Tu pourras les changer plus tard.</p>
+          <h1 className="page-title">Qui part en mission ?</h1>
 
           <fieldset className="fieldset">
             <legend>Ton emblème</legend>
@@ -87,7 +96,7 @@ export const CharacterScreen: React.FC<{ app: AppApi }> = ({ app }) => {
                     aria-pressed={on}
                     onClick={() => app.updateProfile({ avatarId: av.id })}
                   >
-                    <AvatarIcon avatarId={av.id} color={p.color} size={52} decorative />
+                    <AvatarIcon avatarId={av.id} color={p.color} size={44} decorative />
                     <span>{av.label}</span>
                   </button>
                 );
@@ -119,7 +128,7 @@ export const CharacterScreen: React.FC<{ app: AppApi }> = ({ app }) => {
           </fieldset>
 
           <div className="field">
-            <label htmlFor="nickname">Prénom ou pseudonyme (facultatif)</label>
+            <label htmlFor="nickname">Ton prénom ou pseudo (facultatif)</label>
             <input
               id="nickname"
               type="text"
@@ -131,13 +140,54 @@ export const CharacterScreen: React.FC<{ app: AppApi }> = ({ app }) => {
             />
           </div>
 
-          <div className="action-row">
-            <button type="button" className="btn btn-primary" onClick={() => app.go('start')}>
-              Continuer <ArrowRight size={18} aria-hidden="true" />
+          <fieldset className="fieldset">
+            <legend>Tu es où ?</legend>
+            <div className="start-grid">
+              {START_CHOICES.map((c) => {
+                const on = p.situation === c.id;
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    className={`choice-btn start-btn ${on ? 'selected' : ''}`}
+                    aria-pressed={on}
+                    onClick={() => app.updateProfile({ situation: c.id })}
+                  >
+                    <span className="radio-dot" aria-hidden="true" />
+                    <span>
+                      <strong>{c.label}</strong>
+                      <small>{c.help}</small>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            {p.situation === 'co' && (
+              <div className="year-row" role="group" aria-label="Tu es en quelle année ?">
+                <span className="year-q">Tu es en quelle année ?</span>
+                {YEARS.map((y) => {
+                  const on = p.schoolYear === y;
+                  return (
+                    <button
+                      key={y}
+                      type="button"
+                      className={`chip ${on ? 'selected' : ''}`}
+                      aria-pressed={on}
+                      onClick={() => app.updateProfile({ schoolYear: on ? null : y })}
+                    >
+                      {y}H
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </fieldset>
+
+          <div className="action-row onb-go">
+            <button type="button" className="btn btn-primary btn-lg" disabled={!chosen} onClick={app.startJourney}>
+              Partir en mission <ArrowRight size={20} aria-hidden="true" />
             </button>
-            <button type="button" className="btn btn-ghost" onClick={() => app.go('start')}>
-              Passer cette étape
-            </button>
+            {!chosen && <span className="micro-helper">Choisis d’abord où tu es.</span>}
           </div>
         </div>
       </div>

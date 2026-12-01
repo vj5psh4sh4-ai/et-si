@@ -2,17 +2,18 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { PROGRAMMES } from '../domain/data';
-import type { Route } from '../domain/routes';
 import { useI18n } from '../i18n';
 import { programmeName, schoolCode } from '../i18n/labels';
-import { walkTime } from '../ui/helpers';
 import { SignpostMark } from './Illustrations';
 import { QrCode } from './QrCode';
 
 export interface A6Blade {
   programmeId: string;
-  route: Route | null;
   aside?: boolean;
+  /** Nom simple de la destination (v0.4). */
+  simple: string;
+  /** Raison tirée d'une mission, ou null. */
+  reason: string | null;
 }
 
 export interface A6Content {
@@ -21,6 +22,8 @@ export interface A6Content {
   blades: A6Blade[];
   likes: string[];
   questions: string[];
+  /** Invitation vers le stand, sous les questions. */
+  invite: string;
   url: string;
 }
 
@@ -102,10 +105,9 @@ export const A6Card: React.FC<{ kind: 'panel' | 'blank' | null; content?: A6Cont
                   {b.aside ? `${t('panel.aside.kicker')} ` : ''}
                   {schoolCode(PROGRAMMES[b.programmeId].school, lang)}
                 </span>
-                <strong>{programmeName(b.programmeId, lang)}</strong>
-                <span className="a6-time">
-                  {b.route ? `${walkTime(b.route, lang, t)}${b.route.yearsMax > 0 ? ` ${t('panel.walk')}` : ''}` : t('panel.walk.none')}
-                </span>
+                <strong lang="fr">{b.simple}</strong>
+                <span className="a6-official">{programmeName(b.programmeId, lang)}</span>
+                {b.reason && <span className="a6-reason" lang="fr">{b.reason}</span>}
               </li>
             ))}
       </ol>
@@ -124,7 +126,7 @@ export const A6Card: React.FC<{ kind: 'panel' | 'blank' | null; content?: A6Cont
           ) : (
             <ul>
               {content.questions.map((q) => (
-                <li key={q}>{q}</li>
+                <li key={q} lang="fr">{q}</li>
               ))}
             </ul>
           )}
@@ -135,6 +137,12 @@ export const A6Card: React.FC<{ kind: 'panel' | 'blank' | null; content?: A6Cont
           </div>
         )}
       </div>
+
+      {!blank && content.invite && (
+        <p className="a6-invite" lang="fr">
+          {content.invite}
+        </p>
+      )}
 
       <footer className="a6-foot">{t('share.card.footer')}</footer>
     </article>,

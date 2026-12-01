@@ -24,7 +24,8 @@ export type ActivityTag =
   | 'construire'
   | 'coordonner';
 
-export type FeedbackValue = 'refaire' | 'en_vrai' | 'autre_chose' | 'ne_sais_pas';
+/** v0.4 : Oui, Un peu, Pas pour moi. Les quatre valeurs de la v0.3.1 restent lisibles dans les anciens carnets. */
+export type FeedbackValue = 'oui' | 'un_peu' | 'pas_pour_moi' | 'refaire' | 'en_vrai' | 'autre_chose' | 'ne_sais_pas';
 
 export type ValidationStatus = 'demo' | 'to_review' | 'validated';
 
@@ -90,7 +91,7 @@ export interface Mission {
   id: string;
   title: string;
   intro: string;
-  illustrationId: 'lieu' | 'autonomie' | 'campus' | 'evenement';
+  illustrationId: 'lieu' | 'autonomie' | 'campus' | 'evenement' | 'skatepark' | 'energie';
   tags: ActivityTag[];
   scene: Scene;
 }

@@ -1907,9 +1907,6 @@ textarea {
     height: 1.1rem;
     font-size: 0.65rem;
   }
-  .app-shell:not(.screen-home) .site-footer {
-    padding-bottom: 5.5rem;
-  }
   .hero {
     grid-template-columns: 1fr;
   }
@@ -2042,4 +2039,716 @@ textarea {
   .nb-grid {
     grid-template-columns: 1fr 1fr;
   }
+}
+
+/* ===================== v0.4 : parcours en quatre missions ===================== */
+
+.top-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.notebook-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--ink);
+  background: var(--surface);
+  font-weight: 700;
+}
+.notebook-btn:hover,
+.notebook-btn.active {
+  background: var(--sign-soft);
+}
+.notebook-btn .nav-count {
+  position: static;
+}
+
+/* Menu discret du bas */
+.explore-menu {
+  max-width: var(--maxw);
+  margin: 2.5rem auto 0;
+  padding: 0 clamp(1rem, 3vw, 2rem);
+  text-align: center;
+}
+.explore-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  padding: 0.5rem 0.9rem;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.explore-toggle:hover {
+  color: var(--ink);
+}
+.explore-toggle .flip {
+  transform: rotate(180deg);
+}
+.explore-list {
+  list-style: none;
+  margin: 0.5rem auto 0;
+  padding: 0.4rem;
+  max-width: 26rem;
+  display: grid;
+  gap: 0.15rem;
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  text-align: left;
+}
+.explore-list button {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.55rem 0.75rem;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  font-weight: 600;
+  color: var(--ink);
+}
+.explore-list button:hover {
+  background: var(--sign-soft);
+}
+
+/* Accueil */
+.home-v4 .hero {
+  min-height: min(70vh, 560px);
+}
+.hero-title-v4 {
+  font-size: clamp(2.2rem, 6vw, 4rem);
+}
+
+/* Personnage et point de départ */
+.onb-v4 .onb-main {
+  display: grid;
+  gap: 1.5rem;
+}
+.start-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.6rem;
+}
+.start-btn {
+  min-height: 60px;
+}
+.start-btn > span:last-child {
+  display: grid;
+  gap: 0.1rem;
+}
+.start-btn small {
+  font-weight: 500;
+  font-size: 0.85rem;
+  color: var(--ink-2);
+}
+@media (max-width: 520px) {
+  .start-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.year-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+}
+.year-q {
+  font-weight: 700;
+  margin-right: 0.35rem;
+}
+.onb-go {
+  margin-top: 0.5rem;
+}
+.fr-only-note {
+  font-size: 0.9rem;
+  color: var(--ink-3);
+}
+
+/* Sentier */
+.trail {
+  list-style: none;
+  margin: 1.5rem 0 2rem;
+  padding: 0;
+  display: flex;
+  position: relative;
+}
+.trail::before {
+  content: '';
+  position: absolute;
+  top: 26px;
+  left: 8%;
+  right: 8%;
+  border-top: 3px dashed var(--line-strong);
+}
+.trail-step {
+  flex: 1 1 0;
+  min-width: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  text-align: center;
+  padding: 0 0.25rem;
+}
+.trail-dot {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  background: var(--surface);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.2rem;
+}
+.trail-step.done .trail-dot {
+  background: var(--m-accent, var(--ok));
+  color: var(--surface);
+  border-color: var(--m-accent, var(--ok));
+}
+.trail-step.here .trail-dot {
+  background: var(--sign);
+  box-shadow: var(--shadow-2);
+}
+.trail-step.hidden-step .trail-dot {
+  border-style: dashed;
+  color: var(--ink-3);
+}
+.trail-label {
+  display: grid;
+  gap: 0.1rem;
+}
+.trail-label small {
+  color: var(--ink-3);
+  font-weight: 600;
+}
+.trail-label strong {
+  font-size: 0.95rem;
+  line-height: 1.2;
+}
+.trail-step.hidden-step .trail-label strong {
+  color: var(--ink-3);
+  font-weight: 600;
+}
+.trail-player {
+  position: absolute;
+  top: -40px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  animation: trail-bob 2.4s var(--ease) infinite;
+}
+@keyframes trail-bob {
+  0%, 100% { transform: translate(-50%, 0); }
+  50% { transform: translate(-50%, -4px); }
+}
+.trail-page .trail {
+  margin-top: 3.5rem;
+}
+.trail-next {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  border: 2px solid var(--ink);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  background: var(--surface);
+  box-shadow: var(--shadow-2);
+}
+.trail-next-art {
+  background: color-mix(in srgb, var(--m-accent) 18%, var(--surface));
+}
+.trail-next-art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.trail-next-body {
+  display: grid;
+  align-content: center;
+  gap: 0.75rem;
+  padding: clamp(1.1rem, 3vw, 2rem);
+}
+.trail-early {
+  margin-top: 1.25rem;
+  text-align: center;
+}
+
+/* Mission en trois temps */
+.mission-page.v4 .mission-head {
+  display: grid;
+  grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: center;
+  margin-bottom: 1.25rem;
+}
+.mission-head-art {
+  border-radius: var(--r-md);
+  overflow: hidden;
+  border: 1.5px solid var(--line);
+  background: color-mix(in srgb, var(--m-accent) 15%, var(--surface));
+}
+.mission-head-art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.mission-intro {
+  font-size: 1.1rem;
+  color: var(--ink-2);
+  margin: 0.35rem 0 0;
+}
+.role-grid-v4 .role-card-v4 {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.85rem;
+  min-height: 72px;
+}
+.role-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--m-accent) 20%, var(--surface));
+  color: var(--ink);
+}
+.feedback-grid-v4 {
+  grid-template-columns: repeat(3, 1fr);
+}
+.feedback-grid-v4 .feedback-btn {
+  align-items: center;
+  text-align: center;
+  min-height: 56px;
+  justify-content: center;
+}
+
+@media (max-width: 820px) {
+  .notebook-label {
+    display: none;
+  }
+  .trail-next,
+  .mission-page.v4 .mission-head {
+    grid-template-columns: 1fr;
+  }
+  .mission-head-art {
+    max-height: 140px;
+  }
+  .mission-head-art svg {
+    height: 140px;
+    object-fit: cover;
+  }
+  .trail-next-art {
+    max-height: 180px;
+  }
+}
+@media (max-width: 520px) {
+  .trail-label strong {
+    font-size: 0.8rem;
+  }
+  .trail-dot {
+    width: 44px;
+    height: 44px;
+  }
+  .trail::before {
+    top: 22px;
+  }
+  .role-grid-v4 {
+    grid-template-columns: 1fr;
+  }
+  .feedback-grid-v4 {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .trail-player {
+    animation: none;
+  }
+}
+@media print {
+  .explore-menu,
+  .top-tools {
+    display: none;
+  }
+}
+
+/* ===================== v0.4 : mon panneau ===================== */
+
+.panel4-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+  align-items: start;
+}
+.panel4-sign {
+  position: relative;
+  padding: 0.5rem 0 4.5rem;
+}
+.panel4-pole {
+  position: absolute;
+  left: 1.35rem;
+  top: 0;
+  bottom: 1.2rem;
+  width: 14px;
+  border-radius: 4px 4px 0 0;
+  border: 1.5px solid var(--ink);
+  background: linear-gradient(90deg, #8d919b 0%, #d5d8de 42%, #9a9ea8 100%);
+  transform-origin: bottom center;
+  animation: pole-plant 0.45s var(--ease) backwards;
+}
+.panel4-foot {
+  position: absolute;
+  left: calc(1.35rem + 22px);
+  bottom: 0.2rem;
+}
+.panel4-foot::before {
+  content: '';
+  position: absolute;
+  left: -46px;
+  right: -60px;
+  bottom: 0.9rem;
+  border-top: 2px solid var(--ink);
+}
+.panel4-arrows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.9rem;
+}
+.panel4-item {
+  position: relative;
+  z-index: 1;
+  animation: blade-in 0.5s var(--ease) backwards;
+  animation-delay: calc(var(--i, 0) * 120ms + 200ms);
+}
+.arrow4 {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  color: var(--ink);
+  filter: drop-shadow(1.5px 0 0 var(--ink)) drop-shadow(-1.5px 0 0 var(--ink)) drop-shadow(0 1.5px 0 var(--ink))
+    drop-shadow(0 -1.5px 0 var(--ink));
+  transition: transform 0.18s var(--ease), filter 0.18s var(--ease);
+}
+.arrow4:hover {
+  transform: translateX(4px);
+}
+.arrow4.selected {
+  transform: translateX(8px);
+  filter: drop-shadow(1.5px 0 0 var(--ink)) drop-shadow(-1.5px 0 0 var(--ink)) drop-shadow(0 1.5px 0 var(--ink))
+    drop-shadow(0 -1.5px 0 var(--ink)) drop-shadow(0 5px 0 var(--ink));
+}
+.arrow4:focus-visible {
+  outline-offset: 6px;
+}
+.arrow4-face {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 78px;
+  padding: 0.7rem 3.4rem 0.7rem 2.7rem;
+  background: #fff8dc;
+  clip-path: polygon(0 0, calc(100% - 30px) 0, 100% 50%, calc(100% - 30px) 100%, 0 100%);
+  transition: background 0.18s var(--ease);
+}
+.arrow4.selected .arrow4-face {
+  background: var(--sign);
+}
+/* Pointe aux couleurs de l'école, comme le balisage des sentiers. */
+.arrow4-face::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 46px;
+  background: linear-gradient(90deg, #fff 0 7px, var(--s-main) 7px 100%);
+}
+.arrow4-aside .arrow4-face {
+  background: var(--surface);
+}
+.arrow4-aside {
+  filter: drop-shadow(1.5px 0 0 var(--ink-3)) drop-shadow(-1.5px 0 0 var(--ink-3)) drop-shadow(0 1.5px 0 var(--ink-3))
+    drop-shadow(0 -1.5px 0 var(--ink-3));
+}
+.arrow4-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1.5px solid var(--ink);
+  color: var(--s-ink, var(--ink));
+}
+.arrow4-text {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+.arrow4-kicker {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--coral);
+}
+.arrow4-name {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  line-height: 1.15;
+}
+.arrow4-official {
+  font-size: 0.8rem;
+  line-height: 1.25;
+  color: var(--ink-2);
+}
+.arrow4-reason {
+  margin: 0.35rem 0 0 3.1rem;
+  font-size: 0.9rem;
+  color: var(--ink-2);
+}
+.dest-card {
+  position: sticky;
+  top: 5rem;
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1.1rem, 3vw, 1.75rem);
+  border: 2px solid var(--ink);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: 6px 6px 0 var(--s-main);
+  scroll-margin-top: 5rem;
+}
+.dest-title {
+  margin: 0.4rem 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 3.5vw, 2rem);
+  line-height: 1.1;
+}
+.dest-official {
+  margin: 0.2rem 0 0;
+  color: var(--ink-3);
+  font-size: 0.9rem;
+}
+.dest-block p {
+  margin: 0.25rem 0 0;
+  font-size: 1.05rem;
+}
+.dest-question {
+  font-weight: 600;
+}
+.dest-start {
+  margin: 0;
+  color: var(--ink-2);
+}
+.dest-invite {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  margin: 0;
+  padding: 0.85rem 1rem;
+  border-radius: var(--r-md);
+  background: var(--sign-soft);
+  border: 1.5px solid var(--sign);
+}
+.dest-invite svg {
+  flex: none;
+  margin-top: 0.1rem;
+}
+.dest-more {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.panel4-actions {
+  justify-content: center;
+  margin-top: 2rem;
+}
+.panel4-continue {
+  margin: 1.5rem 0 0;
+  text-align: center;
+}
+.panel4-continue .btn-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.panel4-page .disclaimer-text {
+  text-align: center;
+  margin-top: 1.25rem;
+}
+.panel4-empty {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  max-width: 34rem;
+  margin: 1rem auto 0;
+  padding: 2rem 1.5rem;
+  text-align: center;
+  border: 2px dashed var(--line-strong);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+.panel4-empty p {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+@media (max-width: 820px) {
+  .panel4-layout {
+    grid-template-columns: 1fr;
+  }
+  .dest-card {
+    position: static;
+  }
+}
+@media (max-width: 520px) {
+  .arrow4-face {
+    padding-left: 2.5rem;
+    gap: 0.6rem;
+  }
+  .arrow4-icon {
+    width: 38px;
+    height: 38px;
+  }
+  .arrow4-name {
+    font-size: 1.05rem;
+  }
+  .panel4-actions .btn {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel4-item,
+  .panel4-pole {
+    animation: none;
+  }
+  .arrow4 {
+    transition: none;
+  }
+}
+@media print {
+  .a6-official {
+    grid-column: 1 / -1;
+    font-size: 7pt;
+  }
+  .a6-reason {
+    grid-column: 1 / -1;
+    font-size: 7pt;
+    font-style: normal;
+  }
+  .a6-card .a6-blades {
+    gap: 1.3mm;
+    margin-top: 2.5mm;
+  }
+  .a6-card .a6-blade {
+    grid-template-columns: 1fr;
+    padding: 1.2mm 5mm 1.3mm 3mm;
+  }
+  .a6-card .a6-blade strong {
+    font-size: 9.5pt;
+  }
+  .a6-card .a6-bottom {
+    padding-top: 2mm;
+  }
+  .a6-invite {
+    margin: 2mm 0 0;
+    font-size: 8pt;
+    font-weight: 700;
+  }
+}
+
+/* --- v0.4 : carnet automatique (V4-31) */
+.nb-auto {
+  margin: 0 0 1rem;
+  color: var(--ink-2);
+  font-size: 0.95rem;
+}
+.nb-auto.nb-stand {
+  padding: 0.75rem 1rem;
+  border-radius: var(--r-md);
+  background: var(--sign);
+  color: var(--ink);
+  font-weight: 600;
+}
+.nb-missions {
+  margin-bottom: 0.75rem;
+}
+.nb-missions li {
+  justify-content: flex-start;
+  gap: 0.75rem;
+}
+.nb-missions li > div {
+  flex: 1;
+}
+.nb-mno {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--ink-2);
+}
+.nb-missions li.done .nb-mno {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+.fb-oui {
+  background: var(--sign);
+  color: var(--ink);
+}
+.nb-blades .nb-open {
+  justify-content: flex-start;
+  align-items: flex-start;
+  gap: 0.75rem;
+  text-align: left;
+}
+.nb-picto {
+  flex: none;
+  margin-top: 0.15rem;
+  color: var(--t-ink, var(--ink));
+}
+.nb-reason {
+  display: block;
+  margin-top: 0.2rem;
+  color: var(--ink-2);
+}
+.nb-blades .nb-open-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }

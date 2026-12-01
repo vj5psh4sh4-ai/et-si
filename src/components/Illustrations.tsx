@@ -79,13 +79,15 @@ export const HeroLandscape: React.FC = () => (
   </svg>
 );
 
-type MissionIllu = 'lieu' | 'autonomie' | 'campus' | 'evenement';
+export type MissionIllu = 'lieu' | 'autonomie' | 'campus' | 'evenement' | 'skatepark' | 'energie';
 
 export const MISSION_ACCENTS: Record<MissionIllu, { bg: string; accent: string }> = {
   lieu: { bg: '#f7e3cf', accent: '#e4572e' },
   autonomie: { bg: '#dcebe6', accent: '#0f8f7c' },
   campus: { bg: '#dfe6f6', accent: '#2f5fd0' },
   evenement: { bg: '#f3dfea', accent: '#b23b84' },
+  skatepark: { bg: '#e6e3f3', accent: '#6a4fc2' },
+  energie: { bg: '#f5ecc8', accent: '#c98a00' },
 };
 
 /** Scènes de mission : formes simples, pas de personnages stéréotypés. */
@@ -179,6 +181,46 @@ export const MissionScene: React.FC<{ id: MissionIllu; className?: string }> = (
           <circle cx="80" cy="130" r="7" fill="#2f5fd0" stroke={INK} strokeWidth="2" />
           <circle cx="318" cy="128" r="9" fill="#0f8f7c" stroke={INK} strokeWidth="2" />
           <circle cx="344" cy="126" r="11" fill={accent} stroke={INK} strokeWidth="2" />
+        </g>
+      )}
+      {id === 'skatepark' && (
+        <g>
+          {/* rampe en quart de lune, piliers, module, cône */}
+          <path d="M40 170 V90 Q40 170 160 170 Z" fill={PAPER} stroke={INK} strokeWidth="3" strokeLinejoin="round" />
+          <path d="M40 90 h-10" stroke={INK} strokeWidth="4" strokeLinecap="round" />
+          <rect x="60" y="150" width="6" height="20" fill={accent} />
+          <rect x="96" y="160" width="6" height="10" fill={accent} />
+          <rect x="200" y="140" width="110" height="30" fill={accent} stroke={INK} strokeWidth="3" />
+          <path d="M180 170 L200 140 M330 170 L310 140" stroke={INK} strokeWidth="3" />
+          <path d="M215 154 h80" stroke={PAPER} strokeWidth="3" strokeLinecap="round" />
+          {/* skate */}
+          <rect x="226" y="122" width="58" height="7" rx="3.5" fill={SIGN} stroke={INK} strokeWidth="2" />
+          <circle cx="238" cy="133" r="4" fill={INK} />
+          <circle cx="272" cy="133" r="4" fill={INK} />
+          <path d="M350 170 L362 130 L374 170 Z" fill="#e4572e" stroke={INK} strokeWidth="2.5" strokeLinejoin="round" />
+          <path d="M355 156 h14" stroke={PAPER} strokeWidth="3" />
+          {/* gouttes de pluie : test du sol */}
+          <path d="M120 50 q-5 9 0 12 q5 -3 0 -12 M150 70 q-5 9 0 12 q5 -3 0 -12 M180 44 q-5 9 0 12 q5 -3 0 -12" fill="#2f5fd0" />
+        </g>
+      )}
+      {id === 'energie' && (
+        <g>
+          {/* école avec panneaux solaires, soleil, capteur */}
+          <circle cx="330" cy="54" r="24" fill={SIGN} stroke={INK} strokeWidth="2.5" />
+          <path d="M330 18 v-8 M330 98 v-8 M294 54 h-8 M374 54 h-8" stroke={INK} strokeWidth="2.5" strokeLinecap="round" />
+          <rect x="60" y="96" width="190" height="74" fill={PAPER} stroke={INK} strokeWidth="3" />
+          <path d="M50 100 L155 56 L260 100 Z" fill={accent} stroke={INK} strokeWidth="3" strokeLinejoin="round" />
+          {[0, 1, 2].map((i) => (
+            <path key={i} d={`M${120 + i * 26} ${82 - i * 2} l22 -9 l6 10 l-22 9 Z`} fill="#2f5fd0" stroke={INK} strokeWidth="1.5" />
+          ))}
+          {[0, 1, 2, 3].map((c) => (
+            <rect key={c} x={76 + c * 44} y="114" width="26" height="22" fill="#cfe0ea" stroke={INK} strokeWidth="2" />
+          ))}
+          <rect x="140" y="142" width="30" height="28" fill={SIGN} stroke={INK} strokeWidth="2.5" />
+          {/* capteur connecté */}
+          <rect x="290" y="128" width="40" height="42" rx="6" fill={PAPER} stroke={INK} strokeWidth="2.5" />
+          <circle cx="310" cy="146" r="6" fill="#0f8f7c" />
+          <path d="M300 118 q10 -8 20 0 M294 110 q16 -14 32 0" stroke={INK} strokeWidth="2.5" fill="none" strokeLinecap="round" />
         </g>
       )}
     </svg>

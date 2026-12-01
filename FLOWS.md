@@ -1,4 +1,4 @@
-# Main flows (v0.1 → v0.2 regression checks)
+# Parcours à retester (v0.1 à v0.4)
 
 ## Accueil
 - Start: /
@@ -52,3 +52,21 @@ Flux à vérifier en plus de ceux de la v0.2 :
 - Mode animateur (?animateur=1) : chiffres de travail visibles pour le personnel seulement
 - Langues : FR, DE, EN (?lang=) ; missions en français avec mention
 - Impression A6 du panneau ; carte A6 vierge
+
+## Changement v0.4.0 (parcours en quatre missions)
+Décisions : un seul personnage et point de départ, sentier de quatre missions parmi six (24 rôles), réponse « Oui / Un peu / Pas pour moi », panneau à trois flèches plus « Et si… » sans durée, carnet automatique, français seulement pour les nouveaux contenus, piste B pour soins infirmiers et ostéopathie.
+
+Flux à vérifier :
+- Accueil : une seule action « Créer mon personnage » ; menu du bas « Autres façons d'explorer » (démo, chemins en détail, portes, métier CFC, cartes)
+- Personnage et départ : prénom, avatar, point de départ ; CO avec 9H, 10H ou 11H sans type de classe ; pas d'option « en réflexion »
+- Sentier : quatre missions, progression N/4, reprise après interruption
+- Mission : activité concrète, question « Est-ce que tu aimerais faire ça pour de vrai ? », trois réponses, autres rôles essayables
+- Panneau : trois flèches et une flèche « Et si… » d'une autre école, raison « Parce que tu as aimé », aucune durée ni pourcentage ; soins infirmiers et ostéopathie ensemble seulement si les deux ont été aimés
+- Carte destination : nom simple, nom officiel, école, « Ce que tu ferais », question à poser, invitation à la zone de l'école ou à l'îlot central
+- Emporter : lien et code QR ; carte A6 sans durée, une page
+- Carnet : personnage, « Mes missions » N/4, « Mon panneau », questions ; « Modifier mon personnage » ; effacer masqué en stand et en démo
+- Démo Alex : Architecture, Ostéopathie, Travail social
+- Lien v0.3.1 (format 1) : toujours lisible
+- Mode stand : écran d'appel, rien n'est enregistré, « Terminer et effacer », code QR
+- Accessibilité : clavier seul, contour de focus visible, mouvements réduits sans animation continue
+- Largeurs : 375, 768 et 1024 px sans erreur console

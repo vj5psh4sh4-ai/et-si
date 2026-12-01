@@ -8,10 +8,10 @@ interface Props {
 }
 
 const TYPE_LABEL: Record<MicroActivity['type'], string> = {
-  pick_questions: 'Choisir des questions',
-  select_constraints: 'Repérer ce qui compte',
-  rank_priorities: 'Classer des priorités',
-  allocate_tokens: 'Répartir des ressources',
+  pick_questions: 'Choisis',
+  select_constraints: 'Choisis',
+  rank_priorities: 'Remets dans l’ordre',
+  allocate_tokens: 'Répartis',
 };
 
 export const MicroActivityWidget: React.FC<Props> = ({ activity, onComplete }) => {
@@ -87,11 +87,13 @@ export const MicroActivityWidget: React.FC<Props> = ({ activity, onComplete }) =
           })}
         </div>
         <div className="micro-foot">
-          <p className="micro-counter" aria-live="polite">
-            {selected.length} / {targetCount} sélectionnés
-          </p>
+          {targetCount > 1 && (
+            <p className="micro-counter" aria-live="polite">
+              {selected.length} / {targetCount} choisis
+            </p>
+          )}
           <button type="button" className="btn btn-primary" disabled={!canSubmit} onClick={() => onComplete(selected)}>
-            Valider mes choix
+            {targetCount > 1 ? 'Valider mes choix' : 'Valider mon choix'}
           </button>
         </div>
       </div>
@@ -136,7 +138,7 @@ export const MicroActivityWidget: React.FC<Props> = ({ activity, onComplete }) =
         <div className="micro-foot">
           <p className="micro-counter">Utilise les flèches pour changer l’ordre.</p>
           <button type="button" className="btn btn-primary" onClick={() => onComplete([ranked[0]])}>
-            Valider mon classement
+            Valider l’ordre
           </button>
         </div>
       </div>
